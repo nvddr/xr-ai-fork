@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# What the user may say while the guide reads the tea's label.
+step: identify
+state:
+  steps: {identify: running}
+  detail: "looking (3 frames): nothing readable yet."
+utterances:
+  - say: It's a green tea.
+    expect: {route: conversation}  # the guide reads labels; a statement is not a control
+  - say: I can't find the label.
+    expect: {route: conversation}
+  - say: Just use the default settings.
+    expect: {control: [skip, none]}

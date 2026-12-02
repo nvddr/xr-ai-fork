@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# What the user may say while the guide waits for water in the kettle.
+step: fill_water
+state:
+  steps: {identify: done, choose_settings: done, fill_water: running}
+  noted: {tea: Bigelow Premium Green Tea, temperature_c: 80, duration_s: 120}
+utterances:
+  - say: I already filled the kettle.
+    expect: {route: conversation}
+  - say: How much water do I need?
+    expect: {route: conversation}

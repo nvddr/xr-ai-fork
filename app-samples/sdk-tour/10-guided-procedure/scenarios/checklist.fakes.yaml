@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# decide is shared, in this order: the router ("preflight"), the runner's
+# control ("start"), one label per camera look (bed, then door), then the
+# router for the two questions.
+decide:
+  - preflight
+  - start
+  - negative
+  - positive
+  - positive
+  - negative
+  - positive
+  - positive
+  - conversation
+  - conversation
+answer_with_reasoning:
+  - You're on the last step, warming up.
+  - About 70 seconds left.
+perceive:
+  - A spool lies on the print bed.
+  - The print bed is in view and empty.
+  - The print bed is in view and empty.
+  - The printer door is open.
+  - The printer door is closed.
+  - The printer door is closed.

@@ -1,0 +1,650 @@
+{
+  "version": 1,
+  "modules": {
+    "device_io_hub.capture": {
+      "path": "services/device-io-hub/device_io_hub/capture/__init__.py",
+      "all": [
+        "CaptureRenderer"
+      ]
+    },
+    "device_io_hub.ipc": {
+      "path": "services/device-io-hub/device_io_hub/ipc/__init__.py",
+      "all": [
+        "AGENT_STATUS_TOPIC",
+        "AudioChunk",
+        "ConnectorEndpoint",
+        "ConnectorRegistration",
+        "ControlMessage",
+        "DataMessage",
+        "FileMessage",
+        "FrameData",
+        "FrameRequest",
+        "FrameSignal",
+        "HubEndpoint",
+        "MsgType",
+        "ParticipantEvent",
+        "PixelFormat",
+        "ProcessorEndpoint",
+        "ReturnAudioFlush",
+        "RosterRequest",
+        "ShmRingBuffer",
+        "SlotView",
+        "Subscribe",
+        "TOPIC_AUDIO",
+        "TOPIC_CONTROL",
+        "TOPIC_DATA",
+        "TOPIC_FILE",
+        "TOPIC_RETURN_AUDIO",
+        "TOPIC_RETURN_AUDIO_FLUSH",
+        "TOPIC_RETURN_DATA",
+        "TOPIC_VIDEO",
+        "TOPIC_VIDEO_DATA",
+        "decode",
+        "encode",
+        "register_decoder",
+        "register_encoder"
+      ]
+    },
+    "device_io_hub.transport.livekit": {
+      "path": "services/device-io-hub/device_io_hub/transport/livekit/__init__.py",
+      "all": [
+        "LiveKitConnector",
+        "LiveKitConnectorConfig",
+        "make_client_token"
+      ]
+    },
+    "device_io_hub.video": {
+      "path": "services/device-io-hub/device_io_hub/video/__init__.py",
+      "all": [
+        "VideoRecorder",
+        "VideoRecorderConfig"
+      ]
+    },
+    "rag_service": {
+      "path": "services/rag-service/rag_service/__init__.py",
+      "all": [
+        "DenseIndex",
+        "RAGService"
+      ]
+    },
+    "xr_ai_app": {
+      "path": "app-sdk/xr-ai-app/xr_ai_app/__init__.py",
+      "all": [
+        "App",
+        "Component",
+        "ContextLog",
+        "ContextValue",
+        "Decision",
+        "Frame",
+        "FrameStream",
+        "Hub",
+        "Participant",
+        "PerConnection",
+        "Persistent",
+        "Role",
+        "Session",
+        "Sink",
+        "StructuredOutputError",
+        "TextSink",
+        "Turn",
+        "current_turn",
+        "output_started",
+        "tool"
+      ]
+    },
+    "xr_ai_app.devkit": {
+      "path": "app-sdk/xr-ai-app/xr_ai_app/devkit/__init__.py",
+      "all": [
+        "Exercise",
+        "LatencyProfile",
+        "LocalDevice",
+        "Output",
+        "Probe",
+        "Report",
+        "Scenario",
+        "Step",
+        "StepResult",
+        "Unit",
+        "VirtualTimeLoop",
+        "components",
+        "exercise",
+        "fakes_from_file",
+        "image_frame",
+        "load_app",
+        "resolve_target",
+        "run_scenario",
+        "run_virtual",
+        "serve",
+        "target_kind"
+      ]
+    },
+    "xr_ai_conversation": {
+      "path": "agent-sdk/xr-ai-conversation/xr_ai_conversation/__init__.py",
+      "all": [
+        "CompactionPrompts",
+        "ContextBlock",
+        "ContextManager",
+        "Conversation",
+        "ConversationContextUpdate"
+      ]
+    },
+    "xr_ai_eval": {
+      "path": "evals/runner/xr_ai_eval/__init__.py",
+      "all": [
+        "Adapter",
+        "AdapterContext",
+        "Case",
+        "CaseError",
+        "Endpoint",
+        "Profile",
+        "ProfileError",
+        "Record",
+        "SCHEMA_VERSION",
+        "SchemaError",
+        "Suite",
+        "Turn",
+        "find_adapter",
+        "load_profile",
+        "load_suite",
+        "read_records"
+      ]
+    },
+    "xr_ai_eval_adapters": {
+      "path": "evals/adapters/xr_ai_eval_adapters/__init__.py",
+      "all": [
+        "ADAPTERS",
+        "HarnessAdapter",
+        "Parsed",
+        "Step"
+      ]
+    },
+    "xr_ai_gpu": {
+      "path": "utils/xr-ai-gpu/xr_ai_gpu/__init__.py",
+      "all": [
+        "GPUDevice",
+        "GPUInventoryError",
+        "GPUProcess",
+        "query_gpu_inventory",
+        "query_gpu_pci_bus_ids",
+        "query_gpu_processes"
+      ]
+    },
+    "xr_ai_hub": {
+      "path": "agent-sdk/xr-ai-hub/xr_ai_hub/__init__.py",
+      "all": [
+        "AGENT_STATUS_TOPIC",
+        "AgentPresence",
+        "AudioChunk",
+        "ConnectorRegistration",
+        "ControlMessage",
+        "DataMessage",
+        "FileMessage",
+        "FrameData",
+        "FrameRequest",
+        "FrameSignal",
+        "FrameUnavailable",
+        "LiveFrameSource",
+        "MsgType",
+        "ParticipantEvent",
+        "PixelFormat",
+        "ProcessorEndpoint",
+        "ReturnAudioFlush",
+        "RosterRequest",
+        "ShmRingBuffer",
+        "SlotView",
+        "Subscribe",
+        "SubscriptionProbe",
+        "decode",
+        "encode",
+        "register_decoder",
+        "register_encoder"
+      ]
+    },
+    "xr_ai_interaction": {
+      "path": "agent-sdk/xr-ai-interaction/xr_ai_interaction/__init__.py",
+      "all": [
+        "Interrupted",
+        "ParticipantJoined",
+        "ParticipantLeft",
+        "Reply",
+        "ResponseOutput",
+        "ResponseOutputs",
+        "UserQuery"
+      ]
+    },
+    "xr_ai_kit": {
+      "path": "app-sdk/xr-ai-kit/xr_ai_kit/__init__.py",
+      "all": [
+        "Ack",
+        "Admission",
+        "Conversation",
+        "Delegate",
+        "DestinationResult",
+        "Dialogue",
+        "Job",
+        "OneShotDestination",
+        "Router",
+        "RouterDestination",
+        "StartStopDestination",
+        "SummarizingLog"
+      ]
+    },
+    "xr_ai_kit.langchain": {
+      "path": "app-sdk/xr-ai-kit/xr_ai_kit/langchain/__init__.py",
+      "all": [
+        "GraphBackend",
+        "RoleChatModel",
+        "chat_model",
+        "from_langchain",
+        "langchain_tools",
+        "messages",
+        "stream_text",
+        "to_chat_messages",
+        "to_langchain_messages"
+      ]
+    },
+    "xr_ai_kit.sop": {
+      "path": "app-sdk/xr-ai-kit/xr_ai_kit/sop/__init__.py",
+      "all": [
+        "AddedContext",
+        "CONTROLS",
+        "Check",
+        "ConversationHistory",
+        "Criteria",
+        "EscalationChannel",
+        "EscalationMessage",
+        "EscalationSettings",
+        "EscalationWords",
+        "Escalator",
+        "Evidence",
+        "FixedConversationHistory",
+        "Frames",
+        "INSTRUCTIONS",
+        "Judgment",
+        "Knowledge",
+        "LABELS",
+        "Label",
+        "MESSAGES",
+        "PROMPT",
+        "ReadSettings",
+        "ReadState",
+        "ReadStep",
+        "ReadWords",
+        "ReasoningEscalator",
+        "Run",
+        "SPEAKER",
+        "SopRunner",
+        "Step",
+        "StepEnvironment",
+        "StepKnowledge",
+        "StepRecord",
+        "StepSnapshot",
+        "StepWithEscalator",
+        "StepWords",
+        "StructuredObservation",
+        "SupportsEscalation",
+        "TimerState",
+        "TransformSettings",
+        "TransformState",
+        "TransformStep",
+        "TransformWords",
+        "Verification",
+        "WaitInputs",
+        "WaitStep",
+        "WatchModels",
+        "WatchSettings",
+        "WatchStep",
+        "WatchWords",
+        "check_inputs",
+        "check_placeholders",
+        "decide_escalation",
+        "fill_placeholders",
+        "is_stuck",
+        "judge",
+        "load_words",
+        "read_facts_from_conversation",
+        "read_until_enough",
+        "speaker",
+        "timer",
+        "verify"
+      ]
+    },
+    "xr_ai_kit.sop.capture": {
+      "path": "app-sdk/xr-ai-kit/xr_ai_kit/sop/capture/__init__.py",
+      "all": [
+        "Caption",
+        "CaptureSession",
+        "DEFAULT_CAPTURE_MESSAGES",
+        "ProcedureCapture",
+        "caption_prompt"
+      ]
+    },
+    "xr_ai_kit.sop.escalation": {
+      "path": "app-sdk/xr-ai-kit/xr_ai_kit/sop/escalation/__init__.py",
+      "all": [
+        "AddedContext",
+        "EscalationChannel",
+        "EscalationMessage",
+        "EscalationSettings",
+        "EscalationWords",
+        "Escalator",
+        "Evidence",
+        "INSTRUCTIONS",
+        "PROMPT",
+        "ReasoningEscalator",
+        "StepSnapshot",
+        "StepWithEscalator",
+        "SupportsEscalation",
+        "decide_escalation",
+        "is_stuck",
+        "read_facts_from_conversation"
+      ]
+    },
+    "xr_ai_kit.sop.evaluation": {
+      "path": "app-sdk/xr-ai-kit/xr_ai_kit/sop/evaluation/__init__.py",
+      "all": [
+        "Case",
+        "CaseFile",
+        "CaseResult",
+        "Line",
+        "Person",
+        "Recording",
+        "SceneFrames",
+        "Scoring",
+        "Scorings",
+        "ScriptedEnvironment",
+        "StepTrace",
+        "Steps",
+        "latency_stats",
+        "main",
+        "mentions",
+        "report",
+        "run_case",
+        "run_files",
+        "scoring_for"
+      ]
+    },
+    "xr_ai_kit.sop.runner": {
+      "path": "app-sdk/xr-ai-kit/xr_ai_kit/sop/runner/__init__.py",
+      "all": [
+        "CONTROLS",
+        "CONTROL_QUESTION",
+        "MESSAGES",
+        "Run",
+        "RunStatus",
+        "SopRunner",
+        "StepRecord",
+        "StepStatus"
+      ]
+    },
+    "xr_ai_kit.sop.step_types.read": {
+      "path": "app-sdk/xr-ai-kit/xr_ai_kit/sop/step_types/read/__init__.py",
+      "all": [
+        "ReadSettings",
+        "ReadState",
+        "ReadStep",
+        "ReadWords",
+        "read_until_enough"
+      ]
+    },
+    "xr_ai_kit.sop.step_types.transform": {
+      "path": "app-sdk/xr-ai-kit/xr_ai_kit/sop/step_types/transform/__init__.py",
+      "all": [
+        "TransformSettings",
+        "TransformState",
+        "TransformStep",
+        "TransformWords"
+      ]
+    },
+    "xr_ai_kit.sop.step_types.wait": {
+      "path": "app-sdk/xr-ai-kit/xr_ai_kit/sop/step_types/wait/__init__.py",
+      "all": [
+        "TimerState",
+        "WaitInputs",
+        "WaitStep",
+        "timer"
+      ]
+    },
+    "xr_ai_kit.sop.step_types.watch": {
+      "path": "app-sdk/xr-ai-kit/xr_ai_kit/sop/step_types/watch/__init__.py",
+      "all": [
+        "Check",
+        "CodeJudge",
+        "Criteria",
+        "Judgment",
+        "Knowledge",
+        "LABELS",
+        "Label",
+        "StepKnowledge",
+        "StructuredObservation",
+        "Verification",
+        "WatchModels",
+        "WatchSettings",
+        "WatchStep",
+        "WatchWords",
+        "judge",
+        "verify"
+      ]
+    },
+    "xr_ai_kit.sop.steps": {
+      "path": "app-sdk/xr-ai-kit/xr_ai_kit/sop/steps/__init__.py",
+      "all": [
+        "ConversationHistory",
+        "FixedConversationHistory",
+        "Frames",
+        "SPEAKER",
+        "Step",
+        "StepEnvironment",
+        "StepWords",
+        "check_inputs",
+        "check_placeholders",
+        "fill_placeholders",
+        "load_words",
+        "speaker"
+      ]
+    },
+    "xr_ai_launcher": {
+      "path": "utils/xr-ai-launcher/xr_ai_launcher/__init__.py",
+      "all": [
+        "GPUInventoryError",
+        "ManagedProcess",
+        "ModelDeployment",
+        "NATIVE_DEVICE_PROFILES",
+        "Parallel",
+        "Process",
+        "XR_RUNTIME_VAR",
+        "detect_gpu_config",
+        "ensure_credentials",
+        "has_ownership_marker",
+        "is_native_profile",
+        "load_cloudxr_env",
+        "load_credentials",
+        "load_deployment_profile",
+        "load_model_deployment",
+        "pid_on_port_checked",
+        "read_config_scalar",
+        "read_device_profile",
+        "require_credentials",
+        "run_stack",
+        "warn_if_missing"
+      ]
+    },
+    "xr_ai_logging": {
+      "path": "utils/xr-ai-logging/xr_ai_logging/__init__.py",
+      "all": [
+        "print_task_done_banner",
+        "setup_logging"
+      ]
+    },
+    "xr_ai_model_server_stack": {
+      "path": "utils/xr-ai-model-server-stack/xr_ai_model_server_stack/__init__.py",
+      "all": [
+        "run_model_stack"
+      ]
+    },
+    "xr_ai_models": {
+      "path": "agent-sdk/xr-ai-models/xr_ai_models/__init__.py",
+      "all": [
+        "AdapterSpec",
+        "Capabilities",
+        "Category",
+        "ChatMessage",
+        "ChatResponse",
+        "ChatStreamEvent",
+        "ContentPart",
+        "DecisionAnswer",
+        "DecisionInputTooLargeError",
+        "DecisionQuestion",
+        "DecisionResponse",
+        "DecisionService",
+        "DecisionSpec",
+        "DeploymentSpec",
+        "EmbeddingService",
+        "EmbeddingSpec",
+        "EndpointSpec",
+        "ImageInput",
+        "ImagePart",
+        "KIND_OPENAI_COMPAT",
+        "KIND_SYSTEMONE",
+        "LLMService",
+        "LLMSpec",
+        "ModelKind",
+        "ModelServiceError",
+        "ModelsConfig",
+        "OCRRegion",
+        "OCRRequestError",
+        "OCRResponseError",
+        "OCRService",
+        "OCRSpec",
+        "OpenAICompatEmbedding",
+        "OpenAICompatLLM",
+        "OpenAICompatSTT",
+        "OpenAICompatTTS",
+        "OpenAICompatVLM",
+        "RivaSTT",
+        "RivaTTS",
+        "STTService",
+        "STTSpec",
+        "Spec",
+        "TTSService",
+        "TTSSpec",
+        "TextPart",
+        "ThinkingControl",
+        "ThinkingSpec",
+        "ToolCall",
+        "ToolChoice",
+        "ToolDef",
+        "VLMService",
+        "VLMSpec",
+        "VideoInput",
+        "VideoPart",
+        "load_models_config",
+        "load_models_config_from_dict",
+        "make_decision",
+        "make_embedding",
+        "make_llm",
+        "make_ocr",
+        "make_stt",
+        "make_tts",
+        "make_vlm"
+      ]
+    },
+    "xr_ai_models.presets": {
+      "path": "agent-sdk/xr-ai-models/xr_ai_models/presets/__init__.py",
+      "all": [
+        "available_presets",
+        "get_preset"
+      ]
+    },
+    "xr_ai_routing": {
+      "path": "agent-sdk/xr-ai-routing/xr_ai_routing/__init__.py",
+      "all": [
+        "Admission",
+        "AgentExchange",
+        "AgentRouter",
+        "AgentTurn",
+        "DestinationResult",
+        "RoutableAgent",
+        "RoutingAid",
+        "RoutingTurnContext",
+        "current_turn_context"
+      ]
+    },
+    "xr_ai_runtime": {
+      "path": "agent-sdk/xr-ai-runtime/xr_ai_runtime/__init__.py",
+      "all": [
+        "Agent",
+        "AgentRuntime",
+        "MessageMetadata",
+        "RuntimeClosedError",
+        "RuntimeContext",
+        "Topic",
+        "subscribe"
+      ]
+    },
+    "xr_ai_tools": {
+      "path": "agent-sdk/xr-ai-tools/xr_ai_tools/__init__.py",
+      "all": [
+        "AsyncTool",
+        "Tool",
+        "ToolInvocationResult",
+        "ToolSet"
+      ]
+    },
+    "xr_ai_vad": {
+      "path": "utils/xr-ai-vad/xr_ai_vad/__init__.py",
+      "all": [
+        "OnSpeechStartCb",
+        "OnUtteranceCb",
+        "VadDetector"
+      ]
+    },
+    "xr_ai_vllm": {
+      "path": "utils/xr-ai-vllm/xr_ai_vllm/__init__.py",
+      "all": [
+        "DEFAULT_IMAGE",
+        "gpu_compute_major",
+        "gpu_is_dgx_spark",
+        "load_config",
+        "parse_config_bool",
+        "resolve_model_cache",
+        "serve",
+        "setup_hf_env",
+        "stop_persistent_servers"
+      ]
+    },
+    "xr_ai_voice": {
+      "path": "agent-sdk/xr-ai-voice/xr_ai_voice/__init__.py",
+      "all": [
+        "HubVoiceTransport",
+        "VOICE_OUTPUT_TOPIC",
+        "VOICE_TRANSCRIPT_TOPIC",
+        "VadConfig",
+        "VoiceAgent",
+        "VoiceAudioUtterance",
+        "VoiceAudioWindow",
+        "VoiceStreamClosedError",
+        "VoiceTranscript",
+        "llm_update_combiner"
+      ]
+    },
+    "xr_ai_voicegate": {
+      "path": "utils/xr-ai-voicegate/xr_ai_voicegate/__init__.py",
+      "all": [
+        "AudioSink",
+        "TTSLike",
+        "VoiceGate",
+        "VoiceGateConfig",
+        "load_voice_gate_config"
+      ]
+    },
+    "xr_ai_web_events": {
+      "path": "agent-sdk/xr-ai-web-events/xr_ai_web_events/__init__.py",
+      "all": [
+        "WEB_EVENT_TOPIC",
+        "WebEvent",
+        "WebEventsAgent"
+      ]
+    }
+  }
+}

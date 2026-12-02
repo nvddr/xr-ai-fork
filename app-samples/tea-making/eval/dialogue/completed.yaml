@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# After the guide finished.
+step: null
+state:
+  status: completed
+  steps: {identify: done, choose_settings: done, fill_water: done, heat_water: done, start_steeping: done, steep: done}
+  noted: {tea: Bigelow Premium Green Tea, temperature_c: 80, duration_s: 120}
+utterances:
+  - say: What's the next step?
+    expect: {route: conversation, answer: {mentions: [done, complete, finished, ready, enjoy]}}
+  - say: Make another cup.
+    expect: {control: [start, restart]}
+  - say: Thanks, that was great.
+    expect: {route: conversation}

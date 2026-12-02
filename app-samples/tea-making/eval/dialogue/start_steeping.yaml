@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# What the user may say while the guide waits for the tea in the water.
+step: start_steeping
+state:
+  steps: {identify: done, choose_settings: done, fill_water: done, heat_water: done, start_steeping: running}
+  noted: {tea: Bigelow Premium Green Tea, temperature_c: 80, duration_s: 120}
+utterances:
+  - say: Should I pour the water first or put the bag in first?
+    expect: {route: conversation}
+  - say: The bag is in.
+    expect: {route: conversation}

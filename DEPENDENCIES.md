@@ -997,6 +997,9 @@ refer to [Software bill of materials](docs/source/guides/sbom.md).
 - Build dependencies:
   - `hatchling`
 - Runtime dependencies:
+  - `xr-ai-app[video]` → [`xr-ai-app`](app-sdk/xr-ai-app/) (local, editable)
+  - `xr-ai-kit[a2a,langchain]` → [`xr-ai-kit`](app-sdk/xr-ai-kit/) (local, editable)
+  - `a2a-sdk[http-server]>=1.2,<2`
   - `xr-ai-agent-runtime` → [`xr-ai-agent-runtime`](agent-sdk/xr-ai-runtime/) (local, editable)
   - `xr-ai-interaction` → [`xr-ai-interaction`](agent-sdk/xr-ai-interaction/) (local, editable)
   - `xr-ai-conversation` → [`xr-ai-conversation`](agent-sdk/xr-ai-conversation/) (local, editable)
@@ -1014,6 +1017,8 @@ refer to [Software bill of materials](docs/source/guides/sbom.md).
   - `xr-ai-vad` → [`xr-ai-vad`](utils/xr-ai-vad/) (local, editable)
   - `xr-ai-voicegate` → [`xr-ai-voicegate`](utils/xr-ai-voicegate/) (local, editable)
   - `xr-ai-vllm` → [`xr-ai-vllm`](utils/xr-ai-vllm/) (local, editable)
+  - `xr-ai-eval` → [`xr-ai-eval`](evals/runner/) (local, editable)
+  - `xr-ai-eval-adapters` → [`xr-ai-eval-adapters`](evals/adapters/) (local, editable)
   - `xr-render-demo-eval` → [`xr-render-demo-eval`](agent-samples/xr-render-demo/eval/) (local, editable)
   - `xr-render-demo-worker` → [`xr-render-demo-worker`](agent-samples/xr-render-demo/worker/) (local, editable)
   - `xr-render-scene` → [`xr-render-scene`](agent-samples/xr-render-demo/scene/) (local, editable)
@@ -1070,6 +1075,33 @@ refer to [Software bill of materials](docs/source/guides/sbom.md).
     - `xr-ai-tools[capture,frames,image-editing,marker-tracking,relay,services,vision]` → [`xr-ai-tools`](agent-sdk/xr-ai-tools/) (local, editable)
     - `xr-ai-voice` → [`xr-ai-voice`](agent-sdk/xr-ai-voice/) (local, editable)
     - `xr-ai-web-events` → [`xr-ai-web-events`](agent-sdk/xr-ai-web-events/) (local, editable)
+    - `xr-ai-app-sample-conversation` → [`xr-ai-app-sample-conversation`](app-samples/conversation/) (local, editable)
+    - `xr-ai-app-sample-conversation-model-servers` → [`xr-ai-app-sample-conversation-model-servers`](app-samples/conversation/model-servers/) (local, editable)
+    - `xr-ai-app-sample-lab-instruments` → [`xr-ai-app-sample-lab-instruments`](app-samples/lab-instruments/) (local, editable)
+    - `xr-ai-app-sample-lab-instruments-model-servers` → [`xr-ai-app-sample-lab-instruments-model-servers`](app-samples/lab-instruments/model-servers/) (local, editable)
+    - `xr-ai-app-samples-sdk-tour` → [`xr-ai-app-samples-sdk-tour`](app-samples/sdk-tour/) (local, editable)
+    - `xr-ai-app-sample-hello-voice` → [`xr-ai-app-sample-hello-voice`](app-samples/sdk-tour/01-hello-voice/) (local, editable)
+    - `xr-ai-app-sample-vision-qa` → [`xr-ai-app-sample-vision-qa`](app-samples/sdk-tour/02-vision-qa/) (local, editable)
+    - `xr-ai-app-sample-camera-monitor` → [`xr-ai-app-sample-camera-monitor`](app-samples/sdk-tour/03-camera-monitor/) (local, editable)
+    - `xr-ai-app-sample-notes-mode` → [`xr-ai-app-sample-notes-mode`](app-samples/sdk-tour/04-notes-mode/) (local, editable)
+    - `xr-ai-app-sample-manual-dispatch` → [`xr-ai-app-sample-manual-dispatch`](app-samples/sdk-tour/05-manual-dispatch/) (local, editable)
+    - `xr-ai-app-sample-shared-room` → [`xr-ai-app-sample-shared-room`](app-samples/sdk-tour/06-shared-room/) (local, editable)
+    - `xr-ai-app-sample-delegate-a2a` → [`xr-ai-app-sample-delegate-a2a`](app-samples/sdk-tour/07-delegate-a2a/) (local, editable)
+    - `xr-ai-app-sample-a2a-research-agent` → [`xr-ai-app-sample-a2a-research-agent`](app-samples/sdk-tour/07-delegate-a2a/research_agent/) (local, editable)
+    - `xr-ai-app-sample-delegate-langgraph` → [`xr-ai-app-sample-delegate-langgraph`](app-samples/sdk-tour/08-delegate-langgraph/) (local, editable)
+    - `xr-ai-app-sample-langchain-agent` → [`xr-ai-app-sample-langchain-agent`](app-samples/sdk-tour/09-langchain-agent/) (local, editable)
+    - `xr-ai-app-sample-guided-procedure` → [`xr-ai-app-sample-guided-procedure`](app-samples/sdk-tour/10-guided-procedure/) (local, editable)
+    - `xr-ai-app-sample-tracing` → [`xr-ai-app-sample-tracing`](app-samples/sdk-tour/11-tracing/) (local, editable)
+    - `xr-ai-app-sample-procedure-capture` → [`xr-ai-app-sample-procedure-capture`](app-samples/sdk-tour/12-procedure-capture/) (local, editable)
+    - `xr-ai-app-samples-sdk-tour-model-servers` → [`xr-ai-app-samples-sdk-tour-model-servers`](app-samples/sdk-tour/model-servers/) (local, editable)
+    - `xr-ai-app-sample-simple-vlm` → [`xr-ai-app-sample-simple-vlm`](app-samples/simple-vlm/) (local, editable)
+    - `xr-ai-app-sample-simple-vlm-model-servers` → [`xr-ai-app-sample-simple-vlm-model-servers`](app-samples/simple-vlm/model-servers/) (local, editable)
+    - `xr-ai-app-sample-tea-making` → [`xr-ai-app-sample-tea-making`](app-samples/tea-making/) (local, editable)
+    - `xr-ai-app-sample-tea-making-model-servers` → [`xr-ai-app-sample-tea-making-model-servers`](app-samples/tea-making/model-servers/) (local, editable)
+    - `xr-ai-app[video]` → [`xr-ai-app`](app-sdk/xr-ai-app/) (local, editable)
+    - `xr-ai-kit[a2a,langchain]` → [`xr-ai-kit`](app-sdk/xr-ai-kit/) (local, editable)
+    - `xr-ai-eval-adapters` → [`xr-ai-eval-adapters`](evals/adapters/) (local, editable)
+    - `xr-ai-eval` → [`xr-ai-eval`](evals/runner/) (local, editable)
     - `clef-server` → [`clef-server`](services/clef-server/) (local, editable)
     - `cloudxr-runtime` → [`cloudxr-runtime`](services/cloudxr-runtime/) (local, editable)
     - `device-io-hub` → [`device-io-hub`](services/device-io-hub/) (local, editable)
@@ -1093,6 +1125,375 @@ refer to [Software bill of materials](docs/source/guides/sbom.md).
     - `nemotron3-nano-llm-server` → [`nemotron3-nano-llm-server`](services/nemotron3-nano-llm/) (local, editable)
     - `vlm-server` → [`vlm-server`](services/vlm-server/) (local, editable)
 - Commands: none
+
+### App Samples
+
+#### `xr-ai-app-sample-conversation` — [`app-samples/conversation/`](app-samples/conversation/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `pydantic>=2`
+  - `xr-ai-kit` → [`xr-ai-kit`](app-sdk/xr-ai-kit/) (local, editable)
+  - `xr-ai-launcher` → [`xr-ai-launcher`](utils/xr-ai-launcher/) (local, editable)
+  - `xr-ai-logging` → [`xr-ai-logging`](utils/xr-ai-logging/) (local, editable)
+  - `xr-ai-app` → [`xr-ai-app`](app-sdk/xr-ai-app/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `conversation` → `main:run`
+  - `conversation_app` → `app:main`
+
+#### `xr-ai-app-sample-conversation-model-servers` — [`app-samples/conversation/model-servers/`](app-samples/conversation/model-servers/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `xr-ai-model-server-stack` → [`xr-ai-model-server-stack`](utils/xr-ai-model-server-stack/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `conversation_model_servers` → `main:run`
+
+#### `xr-ai-app-sample-lab-instruments` — [`app-samples/lab-instruments/`](app-samples/lab-instruments/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `Pillow>=13.0.0`
+  - `pydantic>=2`
+  - `pyyaml>=6.0`
+  - `xr-ai-kit` → [`xr-ai-kit`](app-sdk/xr-ai-kit/) (local, editable)
+  - `xr-ai-launcher` → [`xr-ai-launcher`](utils/xr-ai-launcher/) (local, editable)
+  - `xr-ai-logging` → [`xr-ai-logging`](utils/xr-ai-logging/) (local, editable)
+  - `xr-ai-app` → [`xr-ai-app`](app-sdk/xr-ai-app/) (local, editable)
+  - `xr-ai-tools[marker-tracking]` → [`xr-ai-tools`](agent-sdk/xr-ai-tools/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `lab_instruments` → `main:run`
+  - `lab_instruments_app` → `app:main`
+
+#### `xr-ai-app-sample-lab-instruments-model-servers` — [`app-samples/lab-instruments/model-servers/`](app-samples/lab-instruments/model-servers/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `xr-ai-model-server-stack` → [`xr-ai-model-server-stack`](utils/xr-ai-model-server-stack/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `lab_instruments_model_servers` → `main:run`
+
+#### `xr-ai-app-samples-sdk-tour` — [`app-samples/sdk-tour/`](app-samples/sdk-tour/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `xr-ai-launcher` → [`xr-ai-launcher`](utils/xr-ai-launcher/) (local, editable)
+  - `xr-ai-logging` → [`xr-ai-logging`](utils/xr-ai-logging/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `sdk-tour` → `launch:main`
+
+#### `xr-ai-app-sample-hello-voice` — [`app-samples/sdk-tour/01-hello-voice/`](app-samples/sdk-tour/01-hello-voice/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `xr-ai-kit` → [`xr-ai-kit`](app-sdk/xr-ai-kit/) (local, editable)
+  - `xr-ai-app` → [`xr-ai-app`](app-sdk/xr-ai-app/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `hello_voice_app` → `app:app.run`
+
+#### `xr-ai-app-sample-vision-qa` — [`app-samples/sdk-tour/02-vision-qa/`](app-samples/sdk-tour/02-vision-qa/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `pydantic>=2.10`
+  - `xr-ai-kit` → [`xr-ai-kit`](app-sdk/xr-ai-kit/) (local, editable)
+  - `xr-ai-app` → [`xr-ai-app`](app-sdk/xr-ai-app/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `vision_qa_app` → `app:app.run`
+
+#### `xr-ai-app-sample-camera-monitor` — [`app-samples/sdk-tour/03-camera-monitor/`](app-samples/sdk-tour/03-camera-monitor/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `pydantic>=2.10`
+  - `xr-ai-kit` → [`xr-ai-kit`](app-sdk/xr-ai-kit/) (local, editable)
+  - `xr-ai-app[video]` → [`xr-ai-app`](app-sdk/xr-ai-app/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `camera_monitor_app` → `app:app.run`
+
+#### `xr-ai-app-sample-notes-mode` — [`app-samples/sdk-tour/04-notes-mode/`](app-samples/sdk-tour/04-notes-mode/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `xr-ai-kit` → [`xr-ai-kit`](app-sdk/xr-ai-kit/) (local, editable)
+  - `xr-ai-app` → [`xr-ai-app`](app-sdk/xr-ai-app/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `notes_mode_app` → `app:app.run`
+
+#### `xr-ai-app-sample-manual-dispatch` — [`app-samples/sdk-tour/05-manual-dispatch/`](app-samples/sdk-tour/05-manual-dispatch/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `xr-ai-kit` → [`xr-ai-kit`](app-sdk/xr-ai-kit/) (local, editable)
+  - `xr-ai-app` → [`xr-ai-app`](app-sdk/xr-ai-app/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `manual_dispatch_app` → `app:app.run`
+
+#### `xr-ai-app-sample-shared-room` — [`app-samples/sdk-tour/06-shared-room/`](app-samples/sdk-tour/06-shared-room/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `xr-ai-kit` → [`xr-ai-kit`](app-sdk/xr-ai-kit/) (local, editable)
+  - `xr-ai-app` → [`xr-ai-app`](app-sdk/xr-ai-app/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `shared_room_app` → `app:app.run`
+
+#### `xr-ai-app-sample-delegate-a2a` — [`app-samples/sdk-tour/07-delegate-a2a/`](app-samples/sdk-tour/07-delegate-a2a/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `pydantic>=2.10`
+  - `xr-ai-kit[a2a]` → [`xr-ai-kit`](app-sdk/xr-ai-kit/) (local, editable)
+  - `xr-ai-app` → [`xr-ai-app`](app-sdk/xr-ai-app/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `delegate_a2a_app` → `app:app.run`
+
+#### `xr-ai-app-sample-a2a-research-agent` — [`app-samples/sdk-tour/07-delegate-a2a/research_agent/`](app-samples/sdk-tour/07-delegate-a2a/research_agent/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `a2a-sdk[http-server]>=1.2,<2`
+  - `uvicorn[standard]>=0.29`
+- Optional dependency groups: none
+- Commands:
+  - `research_agent` → `agent:main`
+
+#### `xr-ai-app-sample-delegate-langgraph` — [`app-samples/sdk-tour/08-delegate-langgraph/`](app-samples/sdk-tour/08-delegate-langgraph/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `langchain-core>=1.0,<2`
+  - `langgraph>=1.0,<2`
+  - `xr-ai-app` → [`xr-ai-app`](app-sdk/xr-ai-app/) (local, editable)
+  - `xr-ai-kit[langchain]` → [`xr-ai-kit`](app-sdk/xr-ai-kit/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `delegate_langgraph_app` → `app:app.run`
+
+#### `xr-ai-app-sample-langchain-agent` — [`app-samples/sdk-tour/09-langchain-agent/`](app-samples/sdk-tour/09-langchain-agent/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `langchain-core>=1.0,<2`
+  - `langgraph>=1.0,<2`
+  - `xr-ai-app` → [`xr-ai-app`](app-sdk/xr-ai-app/) (local, editable)
+  - `xr-ai-kit[langchain]` → [`xr-ai-kit`](app-sdk/xr-ai-kit/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `langchain_agent_app` → `app:app.run`
+
+#### `xr-ai-app-sample-guided-procedure` — [`app-samples/sdk-tour/10-guided-procedure/`](app-samples/sdk-tour/10-guided-procedure/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `xr-ai-kit` → [`xr-ai-kit`](app-sdk/xr-ai-kit/) (local, editable)
+  - `xr-ai-app[video]` → [`xr-ai-app`](app-sdk/xr-ai-app/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `guided_procedure_app` → `app:app.run`
+
+#### `xr-ai-app-sample-tracing` — [`app-samples/sdk-tour/11-tracing/`](app-samples/sdk-tour/11-tracing/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `xr-ai-kit` → [`xr-ai-kit`](app-sdk/xr-ai-kit/) (local, editable)
+  - `xr-ai-app` → [`xr-ai-app`](app-sdk/xr-ai-app/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `tracing_app` → `app:app.run`
+
+#### `xr-ai-app-sample-procedure-capture` — [`app-samples/sdk-tour/12-procedure-capture/`](app-samples/sdk-tour/12-procedure-capture/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `pydantic>=2.10`
+  - `xr-ai-app` → [`xr-ai-app`](app-sdk/xr-ai-app/) (local, editable)
+  - `xr-ai-kit` → [`xr-ai-kit`](app-sdk/xr-ai-kit/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `procedure_capture_app` → `app:app.run`
+
+#### `xr-ai-app-samples-sdk-tour-model-servers` — [`app-samples/sdk-tour/model-servers/`](app-samples/sdk-tour/model-servers/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `xr-ai-model-server-stack` → [`xr-ai-model-server-stack`](utils/xr-ai-model-server-stack/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `sdk_tour_model_servers` → `main:run`
+
+#### `xr-ai-app-sample-simple-vlm` — [`app-samples/simple-vlm/`](app-samples/simple-vlm/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `xr-ai-launcher` → [`xr-ai-launcher`](utils/xr-ai-launcher/) (local, editable)
+  - `xr-ai-logging` → [`xr-ai-logging`](utils/xr-ai-logging/) (local, editable)
+  - `xr-ai-app` → [`xr-ai-app`](app-sdk/xr-ai-app/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `simple_vlm` → `main:run`
+  - `simple_vlm_app` → `app:main`
+
+#### `xr-ai-app-sample-simple-vlm-model-servers` — [`app-samples/simple-vlm/model-servers/`](app-samples/simple-vlm/model-servers/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `xr-ai-model-server-stack` → [`xr-ai-model-server-stack`](utils/xr-ai-model-server-stack/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `simple_vlm_model_servers` → `main:run`
+
+#### `xr-ai-app-sample-tea-making` — [`app-samples/tea-making/`](app-samples/tea-making/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `Pillow>=13.0.0`
+  - `pydantic>=2`
+  - `pyyaml>=6`
+  - `xr-ai-kit` → [`xr-ai-kit`](app-sdk/xr-ai-kit/) (local, editable)
+  - `xr-ai-launcher` → [`xr-ai-launcher`](utils/xr-ai-launcher/) (local, editable)
+  - `xr-ai-logging` → [`xr-ai-logging`](utils/xr-ai-logging/) (local, editable)
+  - `xr-ai-app` → [`xr-ai-app`](app-sdk/xr-ai-app/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `tea_making` → `main:run`
+  - `tea_making_app` → `app:main`
+
+#### `xr-ai-app-sample-tea-making-model-servers` — [`app-samples/tea-making/model-servers/`](app-samples/tea-making/model-servers/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `xr-ai-model-server-stack` → [`xr-ai-model-server-stack`](utils/xr-ai-model-server-stack/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `tea_making_model_servers` → `main:run`
+
+### App Sdk
+
+#### `xr-ai-app` — [`app-sdk/xr-ai-app/`](app-sdk/xr-ai-app/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `httpx>=0.27`
+  - `loguru>=0.7`
+  - `nemo-relay>=0.10.0,<0.11`
+  - `pydantic>=2.10`
+  - `pyyaml>=6.0`
+  - `xr-ai-agent-runtime` → [`xr-ai-agent-runtime`](agent-sdk/xr-ai-runtime/) (local, editable)
+  - `xr-ai-hub-client` → [`xr-ai-hub-client`](agent-sdk/xr-ai-hub/) (local, editable)
+  - `xr-ai-interaction` → [`xr-ai-interaction`](agent-sdk/xr-ai-interaction/) (local, editable)
+  - `xr-ai-models` → [`xr-ai-models`](agent-sdk/xr-ai-models/) (local, editable)
+  - `xr-ai-tools[frames]` → [`xr-ai-tools`](agent-sdk/xr-ai-tools/) (local, editable)
+  - `xr-ai-voice` → [`xr-ai-voice`](agent-sdk/xr-ai-voice/) (local, editable)
+  - `xr-ai-voicegate` → [`xr-ai-voicegate`](utils/xr-ai-voicegate/) (local, editable)
+- Optional dependency groups:
+  - `video`:
+    - `opencv-contrib-python-headless>=4.8,<5`
+- Commands:
+  - `xr-ai-dev` → `xr_ai_app.devkit.__main__:main`
+
+#### `xr-ai-kit` — [`app-sdk/xr-ai-kit/`](app-sdk/xr-ai-kit/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `pydantic>=2.10`
+  - `pyyaml>=6.0`
+  - `xr-ai-app` → [`xr-ai-app`](app-sdk/xr-ai-app/) (local, editable)
+- Optional dependency groups:
+  - `a2a`:
+    - `a2a-sdk>=1.2,<2`
+    - `httpx>=0.27`
+  - `langchain`:
+    - `langchain-core>=1.0,<2`
+    - `langgraph>=1.0,<2`
+- Commands: none
+
+### Evals
+
+#### `xr-ai-eval-adapters` — [`evals/adapters/`](evals/adapters/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `xr-ai-eval` → [`xr-ai-eval`](evals/runner/) (local, editable)
+  - `pyyaml>=6.0`
+- Optional dependency groups: none
+- Commands: none
+
+#### `xr-ai-eval` — [`evals/runner/`](evals/runner/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `httpx>=0.27`
+  - `pyyaml>=6.0`
+- Optional dependency groups: none
+- Commands:
+  - `xr-ai-eval` → `xr_ai_eval.cli:main`
 
 <!-- END GENERATED PYTHON DEPENDENCY MAP -->
 
