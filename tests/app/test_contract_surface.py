@@ -220,7 +220,14 @@ def test_kits_reach_no_private_names_of_sdk_objects() -> None:
             assert _private_reaches(ast.parse(source.read_text(encoding="utf-8")), own, below) == [], source
 
 
-@pytest.mark.parametrize("package", ["xr_ai_app", "xr_ai_kit", "xr_ai_kit.langchain"])
+@pytest.mark.parametrize(
+    "package",
+    [
+        "xr_ai_app",
+        "xr_ai_kit",
+        "xr_ai_kit.langchain",
+    ],
+)
 def test_every_module_of_the_sdk_and_kits_imports(package: str) -> None:
     """Every module imports: a name moved or renamed elsewhere fails here, not first in an app."""
     import importlib  # noqa: PLC0415
