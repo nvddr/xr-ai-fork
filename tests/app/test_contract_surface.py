@@ -9,6 +9,7 @@ from __future__ import annotations
 import ast
 import inspect
 import re
+import subprocess
 import tomllib
 from pathlib import Path
 
@@ -240,21 +241,23 @@ def test_every_module_of_the_sdk_and_kits_imports(package: str) -> None:
         importlib.import_module(info.name)
 
 
+def _tracked(pathspec: str) -> list[Path]:
+    """Files git tracks under ``pathspec``, so local copies (virtualenvs, worktrees) are never scanned."""
+    out = subprocess.run(
+        ["git", "ls-files", "-z", "--", pathspec], cwd=REPO, check=True, capture_output=True, text=True,
+    ).stdout
+    return [REPO / name for name in out.split("\0") if name]
+
+
 def test_nothing_outside_the_app_sdk_depends_on_it() -> None:
     """The app SDK sits on top: no package outside ``app-sdk/`` and ``app-samples/`` (tests aside) depends on or
     imports it."""
-    for pyproject in REPO.glob("**/pyproject.toml"):
-        rel = pyproject.relative_to(REPO).parts
-        if (
-            rel[:1] in ((SDK_ROOT,), (SAMPLES_ROOT,), ("tests",))
-            or {".venv", "node_modules"} & set(rel)
-        ):
+    for pyproject in _tracked(":(glob)**/pyproject.toml"):
+        if pyproject.relative_to(REPO).parts[:1] in ((SDK_ROOT,), (SAMPLES_ROOT,), ("tests",)):
             continue
         deps = tomllib.loads(pyproject.read_text(encoding="utf-8")).get("project", {}).get("dependencies", [])
         assert not any(re.match(r"xr-ai-(app|kit)(?![-\w])", d) for d in deps), pyproject
-    for source in (REPO / "agent-sdk").rglob("*.py"):
-        if ".venv" in source.parts:
-            continue
+    for source in _tracked(":(glob)agent-sdk/**/*.py"):
         text = source.read_text(encoding="utf-8")
         assert not re.search(r"^\s*(from|import) xr_ai_(app|kit)\b", text, re.M), source
 
