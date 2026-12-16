@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-"""The real ``Hub`` component over a stub ``ProcessorEndpoint`` (C-T3, G2): frames, connection events, no hub process.
+"""The real ``Hub`` component over a stub ``ProcessorEndpoint``: frames, connection events, no hub process.
 
 ``FakeHub`` is covered elsewhere; these tests run the real
 component, so a wiring bug in it (not only in its fake) is visible.
@@ -287,11 +287,11 @@ async def test_a_failing_frame_signal_is_logged_and_does_not_exit_the_process() 
     assert len([m for m in logged if m.startswith("frame signal failed")]) == 1
 
 
-# --- the Hub component itself: connection events, enrollment, frames across a disconnect (C-T3, G2) -----------------
+# --- the Hub component itself: connection events, enrollment, frames across a disconnect ---------------------------
 
 
 class Watcher(Component):
-    """An app with no Voice: presence still arrives (C-T3)."""
+    """An app with no Voice: presence still arrives."""
 
     def __init__(self) -> None:
         super().__init__()

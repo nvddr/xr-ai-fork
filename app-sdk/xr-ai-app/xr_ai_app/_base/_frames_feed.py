@@ -13,7 +13,7 @@ Pixels are copied only when the pump asks, so the pump asks **at most once every
 sleeps when no signal arrives, so an idle camera costs nothing. The newest frame is therefore up to
 ``min_interval_s`` plus one fetch older than the camera's newest. ``FrameStream`` keeps one frame.
 
-Track: ``Frame`` has no track id (GAP-sop-06). With ``track_id=None`` the signal with the largest
+Track: ``Frame`` carries no track id. With ``track_id=None`` the signal with the largest
 ``pts_us`` across the participant's tracks wins; pass ``track_id`` to follow one track only.
 
 Clock skew: ``Frame.timestamp_us`` is compared by ``FrameStream.current(max_age_s=...)`` with this
@@ -42,8 +42,7 @@ from loguru import logger
 from .frames import Frame
 
 if TYPE_CHECKING:
-    from xr_ai_hub import FrameData
-    from xr_ai_hub._types import FrameSignal
+    from xr_ai_hub import FrameData, FrameSignal
 
     from .participant import Participant
 
@@ -69,9 +68,10 @@ def encode_frame(data: FrameData) -> tuple[bytes, str]:
 def hub_endpoint() -> Any:
     """Build a ``ProcessorEndpoint`` at the hub's standard local sockets (video, and data for picture replies).
 
-    The endpoint exits the process when a callback raises, so every callback registered on it contains its own
-    errors: ``HubFrameFeed._on_signal`` itself, ``Hub``'s participant callback through its component scope, and the
-    two of ``xr_ai_hub``'s capture source, which only resolve its own futures (a reply's JSON is parsed under a guard).
+    When a callback raises, the endpoint logs the error and keeps running. Every callback registered on it still
+    contains its own errors, so a failure is handled where it happens: ``HubFrameFeed._on_signal`` itself, ``Hub``'s
+    participant callback through its component scope, and the two of ``xr_ai_hub``'s capture source, which only
+    resolve its own futures (a reply's JSON is parsed under a guard).
     """
     from xr_ai_hub import ProcessorEndpoint, Subscribe  # noqa: PLC0415
 
@@ -162,7 +162,7 @@ class HubFrameFeed:
         p._scope.spawn(self._pump(p, pump), key="frames")
 
     async def _on_signal(self, signal: FrameSignal) -> None:
-        # The endpoint calls os._exit(1) when a callback raises: a malformed signal must not end the app.
+        # Contained here, not left to the endpoint's generic log: a malformed signal is logged with the signal itself.
         try:
             pump = self._pumps.get(signal.participant_id)
             if pump is None or (self._track_id is not None and signal.track_id != self._track_id):

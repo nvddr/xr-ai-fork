@@ -73,7 +73,7 @@ def build_voice_agent(app: App, profile: Profile) -> VoiceAgent | None:
         voice_gate=voice_gate,
         ready_file=app._ready_file,
         text_input=config.voice.text_input,
-        participant_joined_topic=None,  # presence has one publisher, the Hub component (D-323a, R8.4)
+        participant_joined_topic=None,  # presence has one publisher, the Hub component (R8.4)
         participant_left_topic=None,
         interrupted_topic=INTERRUPTED,
         interrupt_on_supersede=config.voice.interrupt_on_supersede,

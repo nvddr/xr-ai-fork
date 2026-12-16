@@ -19,6 +19,7 @@ from ._models import FakeModels
 if TYPE_CHECKING:
     from ..app import App
     from ..participant import Participant
+    from ..scope import ScopeTimeouts
 
 
 SETTLE_TIMEOUT_S = 5.0
@@ -42,6 +43,11 @@ class TestSession:
     def app(self) -> App:
         """The app under test."""
         return self._app
+
+    @property
+    def timeouts(self) -> ScopeTimeouts:
+        """The app's lifecycle bounds (``drain_s``, ``hook_s``, ``close_s``, ``start_s``), from ``app.yaml``."""
+        return self._app._config.timeouts
 
     async def join(self, participant_id: str = "p1") -> None:
         await self.hub.join(participant_id)

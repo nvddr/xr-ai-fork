@@ -6,7 +6,7 @@
 # Lifecycle contract
 
 This file is the written contract for the `xr_ai_app` app (the private
-`xr_ai_app._base` modules implement it; `xr_ai_app._base.testing.run_lifecycle_contract` checks it). The ordered
+`xr_ai_app._base` modules implement it; `xr_ai_app.testing.run_lifecycle_contract` checks it). The ordered
 steps and timeout defaults also exist as constants in `xr_ai_app._base.scope` and `xr_ai_app._base.testing`;
 `tests/app/test_contract_surface.py` fails if this file and those constants disagree. Approved wording is frozen;
 change it only through a reviewed contract change.
@@ -137,15 +137,16 @@ Cancelling a turn cancels its model stream (fixes issue #697).
 
 ### `R6_no_cancelled_or_closed_errors_in_app_code`
 
-Sample code never catches `CancelledError` or `RuntimeClosedError`.
+App and sample code never suppresses `CancelledError` and never needs to handle `RuntimeClosedError`.
 
 - R6.1 No SDK call made from app code raises `RuntimeClosedError`: `p.say`, `p.reply`, `p.withdraw`
   and `p.artifacts.*` become silent no-ops after the participant's scope stopped admitting (they never
   raise into a task that is already being cancelled).
 - R6.2 SDK APIs that await model or hub work propagate `CancelledError` unchanged, so app code
   needs no `try/except CancelledError` and no `shield`.
-- R6.3 A lint rule rejects `asyncio.create_task`, `except CancelledError` and
-  `except RuntimeClosedError` in sample code.
+- R6.3 Because of R1, R6.1 and R6.2, app and sample code has no use for `asyncio.create_task`, for handling
+  `RuntimeClosedError`, or for catching `CancelledError` other than to re-raise it. This is a coding convention:
+  no tool and no check of the suite enforces it.
 
 ### `R7_only_run_installs_signal_handlers`
 
@@ -166,10 +167,10 @@ composition (the pending parts of R8.2, R8.3 and R8.5).
   input ends first. This is the documented generalization of R7.3, not a special case for one class.
 - R8.2 Hooks follow registration order on start and on each turn (`before_turn`, awaited in the turn's task before the
   `app.on_turn` handler runs; an exception ends the turn), and reverse order on un-enroll and stop. Register sinks first, then
-  non-routable components, then conversations, then the router. Stop therefore runs the router first (it drains), then conversations (they
-  close their contexts), then sinks last. Pending: `start()` does not check this order yet (the hooks run in the order of the
-  `app.add` calls, whatever it is); once implemented, it raises an error if a `Conversation` or `Router` is registered before the
-  sink it writes to.
+  the components that write to them, then a component that hands turns to other components. Stop therefore runs the component
+  that hands out turns first (it drains), then the writers (they close what they hold), then sinks last. Pending: `start()` does
+  not check this order yet (the hooks run in the order of the `app.add` calls, whatever it is); once implemented, it raises an
+  error if a component is registered before a sink it writes to.
 - R8.3 Output addressed to a sink is never published to a topic with no subscriber and never dropped silently: `to=sink` calls the
   sink object directly. Pending: a sink that is not registered is not rejected yet (a `TextSink`, which is not a component,
   receives the output as given); once implemented, the call raises an error naming the sink.
@@ -188,7 +189,7 @@ not subscribe to topics): `USER_QUERY`, `PARTICIPANT_CONNECTED`, `PARTICIPANT_DI
 `xr_ai_app.user_query`, `xr_ai_app.participant_connected`, `xr_ai_app.participant_disconnected`, `xr_ai_app.interrupted`,
 `xr_ai_app.output`. Payload types are the `xr_ai_voice` message types on this base.
 
-## Test checklist (one check per rule, see `xr_ai_app._base.testing.LIFECYCLE_RULES`)
+## Test checklist (one check per rule, see `xr_ai_app.testing.LIFECYCLE_RULES`)
 
 `R1_task_ownership`, `R2_unenroll_sequence`, `R3_stop_sequence`, `R4_error_containment`,
 `R5_cancel_turn_cancels_model_stream`, `R6_no_cancelled_or_closed_errors_in_app_code`,

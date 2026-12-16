@@ -24,7 +24,7 @@ from pathlib import Path
 
 import pytest
 from xr_ai_app._base.scope import ScopeTimeouts
-from xr_ai_app._base.testing import run_lifecycle_contract
+from xr_ai_app.testing import run_lifecycle_contract
 
 ROOT = Path(__file__).resolve().parents[3]
 DOCS = ROOT / "docs" / "source"

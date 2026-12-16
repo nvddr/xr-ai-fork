@@ -388,6 +388,8 @@ class App:
 
         Missing keys take the model's defaults. Raises ``ValueError`` listing every invalid or
         unknown-to-the-model field (pydantic's ``extra`` policy decides whether unknown keys fail).
+        The values are those of the config in force when this is called: settings read at import keep the
+        values of the file the app was built from, even when :meth:`run` is later given another ``--config``.
         """
         try:
             return model.model_validate(dict(self._config.settings))
@@ -904,7 +906,12 @@ class App:
     def run(self, argv: Sequence[str] | None = None) -> None:
         """Parse ``--config``, ``--profile`` and ``--ready-file``, install signal handlers, run until stopped.
 
-        The only place in the SDK that installs signal handlers.
+        The only place in the SDK that installs signal handlers. ``--config`` replaces the config the app was built
+        with, and ``--profile`` the profile choice, for everything the app reads from then on (timeouts, voice, trace,
+        artifacts, the profile). Roles bound before ``run`` (``app.role`` at import, then handed to components) are
+        bound again in place, so they call the new profile's models. Values already returned by :meth:`settings`
+        cannot change: they keep the file the app was built from, so pass ``--config`` only with that same file, or
+        read the settings inside the app (in ``on_start`` or a handler).
         """
         parser = argparse.ArgumentParser(description="Run an xr_ai_app app")
         parser.add_argument("--config", type=Path, help="app.yaml; replaces the config this app was built with")
@@ -916,8 +923,7 @@ class App:
         if args.profile is not None:
             self._profile = args.profile
         if args.config is not None or args.profile is not None:
-            self._profile_cache = self._pool_cache = None  # clients are built lazily, so nothing is open yet
-            self._roles.clear()
+            self._rebind_roles()
         self._ready_file = args.ready_file
         loop = asyncio.new_event_loop()
         try:
@@ -926,6 +932,25 @@ class App:
             raise SystemExit(130) from None
         finally:
             self._close_loop(loop)
+
+    def _rebind_roles(self) -> None:
+        """Load the profile again and bind every role asked for so far to it, in place.
+
+        The role objects stay the same (components hold them), as when test doubles replace them. Readiness waits
+        for the new clients. The clients of the old binding were never used (no loop ran yet); they are closed in
+        the stop sequence with the rest.
+        """
+        self._profile_cache = self._pool_cache = None
+        self._probes.clear()
+        bound, self._roles = self._roles, {}
+        if self._fake_models is not None:
+            return
+        for name, role in bound.items():
+            fresh = self.role(name)
+            role.__class__ = type(fresh)
+            role.__dict__.clear()
+            role.__dict__.update(fresh.__dict__)
+            self._roles[name] = role
 
     def _close_loop(self, loop: asyncio.AbstractEventLoop) -> None:
         """Close ``loop``; ``asyncio.run`` would wait forever for a task that ignores cancellation."""

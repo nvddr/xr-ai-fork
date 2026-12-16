@@ -402,11 +402,10 @@ async def test_ready_only_once_every_bound_role_answers_and_a_vision_model_is_wa
     stopped = asyncio.Event()
 
     async def run() -> None:
-        # What App.run does with the launcher's --config and --ready-file: the profile and pool are rebuilt, the
-        # roles bound at import keep their clients, and so do their probes.
+        # What App.run does with the launcher's --config and --ready-file: the profile and pool are rebuilt, and
+        # the roles bound at import are bound again in place, with new probes for their clients.
         app._ready_file = ready
-        app._roles.clear()
-        app._profile_cache = app._pool_cache = None
+        app._rebind_roles()
         await app.start()
         await stopped.wait()
 

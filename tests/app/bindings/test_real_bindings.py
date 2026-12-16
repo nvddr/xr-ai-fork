@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
+import signal
 from collections.abc import AsyncIterator
 from pathlib import Path
 from types import SimpleNamespace
@@ -18,6 +20,7 @@ from xr_ai_app._base import _bound
 from xr_ai_app._base import app as app_module
 from xr_ai_app._base._voice_runtime import build_voice_agent, models_for_voice
 from xr_ai_app._base.app import App
+from xr_ai_app._base.component import Component
 from xr_ai_app._base.enrollment import PerConnection
 from xr_ai_app._base.frames import Frame
 from xr_ai_app._base.profiles import Role, load_profile
@@ -369,7 +372,7 @@ def test_speech_in_is_exposed_to_the_voice_agent_as_the_stt_entry(tmp_path) -> N
 
 
 async def test_default_voice_agent_publishes_no_presence(tmp_path, monkeypatch) -> None:
-    """Presence has one publisher, the Hub agent (D-323a, R8.4); the voice pipeline is built with no presence topics."""
+    """Presence has one publisher, the Hub component (R8.4); the voice pipeline is built with no presence topics."""
     import xr_ai_voice
 
     seen: dict[str, Any] = {}
@@ -523,3 +526,27 @@ async def test_a_decision_role_bound_to_an_llm_entry_decides_and_is_probed_on_th
         await role.ask(None, "hello")
     with pytest.raises(TypeError, match="decision"):
         await role.as_llm().chat([ChatMessage(role="user", content="hello")])
+
+
+def test_run_with_another_profile_rebinds_the_roles_bound_at_import_in_place(tmp_path, fake_clients) -> None:
+    path = write_app(tmp_path, app_yaml="voice: {enabled: false}\n")
+    other = {
+        "models": {**_MODELS["models"], "llm2": {**_MODELS["models"]["llm"], "endpoint": {"base_url": "http://x:5"}}},
+        "roles": {**_MODELS["roles"], "answer": "llm2"},
+    }
+    (tmp_path / "models.other.json").write_text(json.dumps(other))
+    app = App.from_config(path, enrollment=PerConnection(admit=None))
+    answer = app.role("answer")  # bound at import and handed to a component, as a sample does
+    first = fake_clients["llm"]
+    seen: list[str] = []
+
+    class Holder(Component):
+        async def on_start(self) -> None:
+            seen.append(answer._entry)
+            asyncio.get_running_loop().call_later(0.05, os.kill, os.getpid(), signal.SIGTERM)
+
+    app.add(Holder())
+    app.run(["--profile", "other"])
+    assert seen == ["llm2"]  # the same object now calls the other profile's model
+    assert app.role("answer") is answer
+    assert first.closed == 1  # the client of the first binding is closed with the rest

@@ -10,11 +10,12 @@ against apps built by ``make_app``. Each check builds a fresh app, adds probe co
 
 Limits, so a green run is read correctly:
 
-- R2.6 (a task that ignores cancellation) needs ``app._config.timeouts.drain_s <= 2.0``; with a longer
-  bound the sub-check is skipped and a ``UserWarning`` says so.
-- Statements about turns and tools (R1.5, R2.2 waiting turns, R5.2, R6.3) belong to
-  the WPs that implement those features and are covered there; R5 is checked through a stream
-  started from a spawned task, which is the same scope that runs turns.
+- R2.6 (a task that ignores cancellation) needs the app's ``drain_s`` (``timeouts:`` in ``app.yaml``, seen as
+  ``TestSession.timeouts``) to be at most 2.0; with a longer bound the sub-check is skipped and a ``UserWarning``
+  says so.
+- R1.5, R2.2 (a waiting turn) and R5.2 need a turn handler or a tool, which the probe components do not have, so
+  this suite does not check them; R5 is checked through a stream started from a spawned task, which is the same
+  scope that runs turns. R6.3 is a coding convention, which no check enforces.
 """
 
 from __future__ import annotations
@@ -282,10 +283,6 @@ async def _check_r2_hook_errors(make_app: Callable[[], App]) -> None:
 async def _check_r2_abandon(make_app: Callable[[], App]) -> None:
     rule = "R2_unenroll_sequence"
     app, log = make_app(), _Log()
-    drain_s = app._config.timeouts.drain_s
-    if drain_s > 2.0:
-        warnings.warn(f"R2.6 skipped: drain_s={drain_s} exceeds 2.0; use a shorter drain_s", stacklevel=2)
-        return
     release = asyncio.Event()
 
     async def stubborn() -> None:
@@ -301,10 +298,14 @@ async def _check_r2_abandon(make_app: Callable[[], App]) -> None:
     app.add(_Probe("A", log, joined=joined))
     try:
         async with test_session(app) as s:
+            drain_s = s.timeouts.drain_s
+            if drain_s > 2.0:
+                warnings.warn(f"R2.6 skipped: drain_s={drain_s} exceeds 2.0; use a shorter drain_s", stacklevel=2)
+                return
             await s.join()
             await s.settle()
             started = asyncio.get_running_loop().time()
-            await asyncio.wait_for(s.leave(), drain_s + app._config.timeouts.hook_s + 3.0)
+            await asyncio.wait_for(s.leave(), drain_s + s.timeouts.hook_s + 3.0)
             _expect(
                 "left:A" in log,
                 rule,

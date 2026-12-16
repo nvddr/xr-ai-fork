@@ -23,7 +23,7 @@ private `xr_ai_app._base` package; its written contracts are
 | `xr_ai_app.clock` | `now`, `wall_us`, `held`: time that stays right on the devkit's virtual clock |
 | `xr_ai_app.tools`, `xr_ai_app.chat` | for tool loops and adapters: tools as data (`describe`, `ToolSpec.call`/`.stream`, `ToolSpec.return_direct`), and the messages of `role.as_llm()` |
 | `xr_ai_app.devkit` | the local device: scenarios, `exercise`, a virtual-time loop, an HTTP endpoint and the `xr-ai-dev` command |
-| `xr_ai_app.testing` | scripted models and test sessions |
+| `xr_ai_app.testing` | scripted models and test sessions; the lifecycle contract suite (`run_lifecycle_contract`) |
 
 The core classes, and every public name each one has
 (`tests/app/surface/test_public_surface.py` checks that they have no other):
