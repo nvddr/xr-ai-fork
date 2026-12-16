@@ -45,10 +45,6 @@ ROLE_CATEGORIES: Final[Mapping[str, tuple[str, ...]]] = {
 DEFAULT_PROFILE: Final = "models"
 """Profile name used when none is chosen; resolves to ``models.json`` or ``models.yaml``."""
 
-
-GPU_PROFILES: Final[tuple[str, ...]] = ("dual_48G_ada", "blackwell_96G", "spark_128G")
-"""The shared GPU placement presets under ``deployment/gpu-profiles``."""
-
 PROFILE_ENV: Final = "XR_AI_PROFILE"
 """Environment variable that selects a profile when neither the command line nor ``app.yaml`` does."""
 
@@ -72,7 +68,6 @@ class Profile:
     path: Path
     name: str
     description: str = ""
-    gpu_profile: str | None = None
     models: ModelsConfig = field(default_factory=lambda: ModelsConfig(entries={}))
     roles: Mapping[str, str] = field(default_factory=dict)
     budgets: Mapping[str, RoleBudget] = field(default_factory=dict)
@@ -192,9 +187,6 @@ def load_profile(path: Path | str) -> Profile:
     meta = raw.get("profile") or {}
     if not isinstance(meta, dict):
         raise ValueError(f"{path}: profile must be a mapping")
-    gpu = meta.get("gpu_profile")
-    if gpu is not None and gpu not in GPU_PROFILES:
-        raise ValueError(f"{path}: profile.gpu_profile {gpu!r} is not one of {list(GPU_PROFILES)}")
 
     roles_raw = raw.get("roles") or {}
     if not isinstance(roles_raw, dict):
@@ -211,7 +203,6 @@ def load_profile(path: Path | str) -> Profile:
         path=path,
         name=str(meta.get("name") or path.stem.removeprefix("models.") or path.stem),
         description=str(meta.get("description") or ""),
-        gpu_profile=gpu,
         models=models,
         roles=roles,
     )
@@ -229,7 +220,6 @@ def load_profile(path: Path | str) -> Profile:
         path=path,
         name=profile.name,
         description=profile.description,
-        gpu_profile=gpu,
         models=models,
         roles=roles,
         budgets=budgets,

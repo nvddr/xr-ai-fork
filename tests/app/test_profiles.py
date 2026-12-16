@@ -188,7 +188,7 @@ def test_wrapped_keys_need_the_wrapped_form(tmp_path):
 
 def test_yaml_profile_with_metadata_and_budgets(tmp_path):
     body = {
-        "profile": {"name": "hybrid", "description": "d", "gpu_profile": "spark_128G"},
+        "profile": {"name": "hybrid", "description": "d"},
         "models": _LEGACY,
         "roles": _ROLES,
         "budgets": {"perceive": {"max_concurrency": 2}, "tts": {"max_concurrency": 1}},
@@ -196,7 +196,7 @@ def test_yaml_profile_with_metadata_and_budgets(tmp_path):
     path = tmp_path / "models.hybrid.yaml"
     path.write_text(yaml.safe_dump(body))
     profile = load_profile(path)
-    assert (profile.name, profile.description, profile.gpu_profile) == ("hybrid", "d", "spark_128G")
+    assert (profile.name, profile.description) == ("hybrid", "d")
     assert profile.budget("vlm").max_concurrency == 2
     assert profile.budget("speech_out").max_concurrency == 1
     assert profile.budget("answer").max_concurrency is None
@@ -216,17 +216,12 @@ def test_invalid_budgets(tmp_path, budgets, match):
         load_profile(_write(tmp_path / "p.json", {"models": _LEGACY, "roles": _ROLES, "budgets": budgets}))
 
 
-def test_unknown_gpu_profile_rejected(tmp_path):
-    with pytest.raises(ValueError, match="gpu_profile"):
-        load_profile(_write(tmp_path / "p.json", {"profile": {"gpu_profile": "h100"}, "models": _LEGACY}))
-
-
 def test_speaker_asr_endpoint_comes_from_speech_in(tmp_path):
     speaker = {
         "category": "stt",
         "adapter": {"kind": "openai_compat", "capabilities": {"speaker_stream": True}},
         "endpoint": {"base_url": "http://127.0.0.1:8102"},
-        "deployment": {"ownership": "managed", "service": "speaker-stt"},
+        "deployment": {"service": "speaker-stt"},
     }
     profile = load_profile(_write(tmp_path / "p.json", {"models": {**_LEGACY, "speech_in": speaker}}))
     assert profile.speaker_asr_base_url() == "http://127.0.0.1:8102"

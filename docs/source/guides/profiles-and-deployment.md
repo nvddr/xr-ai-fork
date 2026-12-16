@@ -26,17 +26,15 @@ sharing and per-role limits. A trimmed example of a `models.local.json`:
     "perceive": {
       "category": "vlm",
       "adapter": {"kind": "openai_compat", "model_name": "llm"},
-      "endpoint": {"base_url": "http://localhost:8108"},
-      "deployment": {"ownership": "managed", "service": "omni"}
+      "endpoint": {"base_url": "http://localhost:8108"}
     }
   },
   "budgets": {"perceive": {"max_concurrency": 2}}
 }
 ```
 
-- `adapter` selects the wire protocol, `endpoint` says where the server is, and `deployment` says who starts it.
-- `deployment.service` names the server an entry runs on; `deployment.ownership` is `managed`, `reused` or
-  `external` (the default).
+- `adapter` selects the wire protocol and `endpoint` says where the server is. An app profile starts nothing: the
+  server must already be running, so entries leave `deployment` out (it defaults to `external` ownership).
 - `roles` maps a role to another entry so one server can fill several roles.
 - `budgets` caps `max_concurrency` per role so background work cannot starve the foreground turn.
 
@@ -55,9 +53,9 @@ reference.
 
 ## Model servers
 
-`deployment/services.yaml` is the registry of servers, their ports and their launch commands; a profile entry names a
-server in `deployment.service`. GPU placement for locally started servers comes from three shared presets in
-`deployment/gpu-profiles/`: `dual_48G_ada`, `blackwell_96G` and `spark_128G`.
+Each app sample has a `model-servers/` launcher that starts the local servers its profile points at, before the
+app runs. It reuses the model-server stack of the agent sample it is built from, with the same ports and the same
+`--gpu-profile` placement files, so {doc}`customizing-model-servers` applies unchanged.
 
 The optional servers include `nano` (a text model for `answer`), `magpie` (Magpie TTS for `speech_out`), `stt`
 (batch speech to text for `speech_in`) and `ocr`, a container whose image is built once (refer to
@@ -82,6 +80,6 @@ and the smoke check.
 
 ## Related pages
 
-- {doc}`choosing-models`: roles, categories and the standard profiles.
+- {doc}`choosing-models`: roles, categories and where the models run.
 - {doc}`/components/ai-services`: the bundled model servers and OCR serving.
 - {doc}`customizing-model-servers`: the earlier `model-servers/` launchers.

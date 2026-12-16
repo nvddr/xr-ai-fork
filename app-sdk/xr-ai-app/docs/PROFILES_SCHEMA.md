@@ -5,8 +5,7 @@
 
 # Profiles schema
 
-Implemented by `xr_ai_app._base.profiles` (and the launcher) and read by
-`App`. The constants `ROLE_CATEGORIES` and `DEFAULT_PROFILE` in
+Implemented by `xr_ai_app._base.profiles` and read by `App`. The constants `ROLE_CATEGORIES` and `DEFAULT_PROFILE` in
 `xr_ai_app._base.profiles` are the executable form of the tables below.
 
 ## Roles
@@ -38,23 +37,19 @@ ignored by that loader, which only reads `models` when the key is present.
 profile:                       # optional metadata
   name: hybrid
   description: answer and extract on a hosted large model; perception and decisions local
-  gpu_profile: dual_48G_ada    # shared GPU placement preset: dual_48G_ada | blackwell_96G | spark_128G
 models:                        # required; same schema as models.json today
   perceive:
     adapter: {preset: cosmos3_nano_reasoner}
     endpoint: {base_url: "http://localhost:8100"}
-    deployment: {ownership: managed, service: vlm-server}
   decide:
     adapter: {kind: systemone}      # Clef decision server
     endpoint: {base_url: "http://localhost:8110"}
-    deployment: {ownership: managed, service: clef-server}
   answer:
     adapter: {kind: openai_compat, model_name: "nvidia/llama-3.3-nemotron-super-49b-v1.5"}
     endpoint: {base_url: "https://integrate.api.nvidia.com/v1", api_key_env: NVIDIA_API_KEY}
   speech_out:
     adapter: {preset: pocket_tts}
     endpoint: {base_url: "http://localhost:8105"}
-    deployment: {ownership: managed, service: pocket-tts}
 roles:                         # optional: role -> entry name in `models`
   extract: answer
   ack: answer
@@ -70,20 +65,8 @@ Rules:
    being repeated. A role that is both an entry and a `roles` key is an error.
 3. `budgets` sets `max_concurrency` (in-flight calls per role) so background work cannot starve the
    foreground turn. Missing means unlimited.
-4. `deployment.ownership: managed` marks the entries the launcher starts, by `deployment.service`,
-   once per service even when several roles share it. `external` (default) and `reused` are never started.
-5. Category checks: when an entry fills a standard role, its resolved category must be one of the
+4. Category checks: when an entry fills a standard role, its resolved category must be one of the
    categories in the table above; a mismatch fails at load time with the file path and role name.
-6. `profile.gpu_profile` names one of three shared GPU placement presets that replace the 18
-   per-sample files. Hosted-only profiles omit it.
-
-### Standard profiles
-
-| Profile | File | Meaning |
-| --- | --- | --- |
-| `local` | `models.local.json` | Everything on one Spark or RTX PRO 6000 |
-| `hybrid` | `models.hybrid.json` | `answer` and `extract` on a hosted large model; perception and decisions local; the recommended path |
-| `nim` | `models.nim.json` | NIM endpoints; replaces the script in `deploying-with-nim.md` |
 
 ## How `--profile` picks a file
 

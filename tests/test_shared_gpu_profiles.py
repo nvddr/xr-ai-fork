@@ -9,7 +9,6 @@ from pathlib import Path
 
 import pytest
 import yaml
-from xr_ai_app._base import profiles
 from xr_ai_model_server_stack import _stack
 from xr_ai_model_server_stack._stack import run_profile_services, service_key
 
@@ -26,8 +25,8 @@ def isolate_stack_logging(monkeypatch, tmp_path):
     monkeypatch.setattr(_stack, "setup_logging", lambda *_a, **_kw: log_file)
 
 
-def test_the_presets_are_the_three_named_in_the_schema():
-    assert {p.stem for p in _SHARED.glob("*.yaml")} == set(_HARDWARE) == set(profiles.GPU_PROFILES)
+def test_the_presets_are_the_three_hardware_names():
+    assert {p.stem for p in _SHARED.glob("*.yaml")} == set(_HARDWARE)
 
 
 @pytest.mark.parametrize("hardware", _HARDWARE)

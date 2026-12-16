@@ -8,7 +8,7 @@
 ## Overview
 
 Applications ask for a model by job, and a profile says which model fills each job. This guide lists the roles, the
-categories of model that may fill them, and the three standard profiles. Use it to decide what to put in
+categories of model that may fill them, and three common ways to place them. Use it to decide what to put in
 `yaml/models.<profile>.json` for your application.
 
 ## Roles
@@ -41,21 +41,21 @@ except KeyError as error:
     print(error)  # names the profile file and lists the roles it defines
 ```
 
-## Standard profiles
+## Where the models run
 
 | Profile | Meaning | Choose it when |
 | --- | --- | --- |
-| `local` | Every model on one Spark or RTX PRO 6000 (or two 48 GB GPUs); the launcher starts them | You have the GPU and want nothing hosted |
+| `local` | Every model on one Spark or RTX PRO 6000 (or two 48 GB GPUs), started by the sample's `model-servers/` launcher | You have the GPU and want nothing hosted |
 | `hybrid` | `answer` and `extract` on a hosted large model; perception, decisions, speech and embeddings local | Recommended: the best language model without giving up local perception |
 | `nim` | NIM endpoints for every role; nothing is started | Models are deployed and operated elsewhere |
 
-`hybrid` needs `NVIDIA_API_KEY` for the hosted entry. A sample without a hosted role (one that only
-perceives and decides locally) has a `hybrid` file equal to `local`. Refer to {doc}`profiles-and-deployment` for the
-file format, selection order and managed servers.
+`hybrid` needs `NVIDIA_API_KEY` for the hosted entry. Each sample ships one local profile, `models.json`; add a
+`models.hybrid.json` or `models.nim.json` beside it and choose it with `--profile`. Refer to {doc}`profiles-and-deployment` for the
+file format, selection order and model servers.
 
 ## How to decide
 
-1. Start from the standard profile that matches where the models run.
+1. Start from the profile that matches where the models run.
 2. Change one role at a time, and compare the candidates on your application's own scenarios
    (`xr-ai-dev run app.py scenarios/ --real-models`) with the same profile and GPU placement.
 3. Prefer the model that handles the cases closest to your use; break ties on latency and GPU memory.
