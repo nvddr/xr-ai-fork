@@ -46,8 +46,7 @@ def build_voice_agent(app: App, profile: Profile) -> VoiceAgent | None:
     ``App.stop`` ends it through ``request_stop``. ``app`` closes the TTS client, waits for it (and every bound role)
     before reporting ready, and reports busy/idle through the transport's endpoint.
     """
-    from xr_ai_voice import HubVoiceTransport, VoiceAgent  # noqa: PLC0415
-    from xr_ai_voice._processors import VadConfig  # noqa: PLC0415
+    from xr_ai_voice import HubVoiceTransport, VadConfig, VoiceAgent  # noqa: PLC0415
     from xr_ai_voicegate import load_voice_gate_config  # noqa: PLC0415
 
     config = app._config

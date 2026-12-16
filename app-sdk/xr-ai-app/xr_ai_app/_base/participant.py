@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, TypeVar
 
 from loguru import logger
-from xr_ai_interaction._outputs import ResponseOutputs
+from xr_ai_interaction import ResponseOutputs
 from xr_ai_runtime import RuntimeClosedError
 
 from . import _tracing

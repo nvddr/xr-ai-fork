@@ -50,7 +50,7 @@ from .topics import (
 )
 
 if TYPE_CHECKING:
-    from xr_ai_voice._processors import VadConfig
+    from xr_ai_voice import VadConfig
 
     from .testing import FakeHub, FakeModels, TestSession
 
@@ -150,9 +150,7 @@ def _load_config(path: str | Path) -> AppConfig:
         raise ValueError(f"{file}: voice must be a mapping with keys {sorted(_VOICE_KEYS)}")
     vad = None
     if voice_raw.get("vad") is not None:
-        from xr_ai_voice._processors import (
-            VadConfig,
-        )  # noqa: PLC0415 - keeps the app module free of the voice stack
+        from xr_ai_voice import VadConfig  # noqa: PLC0415 - keeps the app module free of the voice stack
 
         vad = VadConfig(**voice_raw["vad"])
     for key in ("speech_in", "speech_out"):
