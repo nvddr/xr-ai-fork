@@ -35,9 +35,9 @@ def _agent_init(monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest)
 
 
 def _rules() -> list[object]:
-    """Every rule; a pending placeholder (epic C) is an expected failure until its components exist."""
+    """Every rule; a pending placeholder is an expected failure until the app checks that rule."""
     return [
-        pytest.param(r, marks=pytest.mark.xfail(raises=NotImplementedError, strict=True, reason="pending components"))
+        pytest.param(r, marks=pytest.mark.xfail(raises=NotImplementedError, strict=True, reason="pending rule"))
         if r in PENDING_RULES
         else r
         for r in LIFECYCLE_RULES

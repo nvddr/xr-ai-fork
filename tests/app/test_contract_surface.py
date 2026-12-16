@@ -248,7 +248,6 @@ def test_nothing_outside_the_app_sdk_depends_on_it() -> None:
         if (
             rel[:1] in ((SDK_ROOT,), (SAMPLES_ROOT,), ("tests",))
             or {".venv", "node_modules"} & set(rel)
-            or rel[:1] == (".claude",)
         ):
             continue
         deps = tomllib.loads(pyproject.read_text(encoding="utf-8")).get("project", {}).get("dependencies", [])

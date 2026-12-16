@@ -52,7 +52,7 @@ place uses `asyncio.TaskGroup` or `asyncio.gather`, whose tasks belong to the ta
 
 ### `R2_unenroll_sequence`
 
-A participant exists from enrollment to un-enrollment (`COMPOSITION_CONTRACT.md` section 5b): the app's enrollment setting
+A participant exists from enrollment to un-enrollment: the app's enrollment setting
 (`PerConnection`, or `Persistent` with `keep_for_s`) decides when a connecting identity becomes a participant and when it stops
 being one. A disconnect alone does not end a `Persistent` participant. When a participant is un-enrolled, `UNENROLL_SEQUENCE`
 runs, in this order:
@@ -159,8 +159,8 @@ Only `App.run()` installs signal handlers.
 ### `R8_composition`
 
 Components are composed on purpose: hooks run in a defined order, output always names a registered sink, and the app checks the
-composition before it starts (`COMPOSITION_CONTRACT.md`, epic C). The suite check of this rule is a pending placeholder until
-the `Sink`, `Hub`, `Dialogue`, `Conversation` and `Router` components exist.
+composition before it starts. The suite check of this rule is a pending placeholder until `start()` validates the
+composition (the pending parts of R8.2, R8.3 and R8.5).
 
 - R8.1 An agent that exposes `request_stop()` (the voice agent) is asked to stop before the un-enroll sequence of any participant, so
   input ends first. This is the documented generalization of R7.3, not a special case for one class.
@@ -176,7 +176,7 @@ the `Sink`, `Hub`, `Dialogue`, `Conversation` and `Router` components exist.
 - R8.4 Connection events (`PARTICIPANT_CONNECTED`/`PARTICIPANT_DISCONNECTED`) have one publisher, the `Hub` component; what they mean
   for participants is the app's enrollment setting, seen by components through their enrollment hooks. The voice agent never publishes
   presence.
-- R8.5 `start()` validates the composition (`COMPOSITION_CONTRACT.md` section 11) before any task starts and reports every problem at once.
+- R8.5 `start()` validates the composition before any task starts and reports every problem at once.
   Pending: `start()` validates no composition today. Only single components are checked: `app.add` takes a `Component`, once,
   before `start()`, and a `Component` class with a foundation `@subscribe` handler fails when it is defined.
 - R8.6 An admission decision (`admit`) runs before any output and is given no sink.

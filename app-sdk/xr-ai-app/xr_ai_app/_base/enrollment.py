@@ -22,7 +22,7 @@ class Connection:
     """One device connection to the hub: the client Identity field and the transport session."""
 
     identity: str
-    """The client Identity field; in epic C it is also the participant id."""
+    """The client Identity field; it is also the participant id."""
 
     session_id: str
     """Identifier of this connection's session; a second device with the same identity has another one."""

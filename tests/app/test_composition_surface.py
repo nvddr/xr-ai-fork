@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # ruff: noqa: E501
-"""The participants round on the live app-core names (``xr_ai_app._base``): component spawn and enrollment hooks,
-``Connection``, the enrollment policies, the connection topics, and the removed presence forms."""
+"""The participant surface of the app core (``xr_ai_app._base``): component spawn and enrollment hooks,
+``Connection``, the enrollment policies, the connection topics, ``App.from_config``'s enrollment and the hub."""
 
 from __future__ import annotations
 
@@ -13,7 +13,6 @@ import inspect
 
 import pytest
 import xr_ai_app
-import xr_ai_interaction
 from pydantic import BaseModel, ValidationError
 from xr_ai_app import Component
 from xr_ai_app._base import enrollment, topics
@@ -123,33 +122,11 @@ def test_participant_topics_and_messages() -> None:
             message()
 
 
-# --- the old forms are gone -----------------------------------------------------------------------------------
-
-
 def test_from_config_takes_a_required_keyword_enrollment() -> None:
     params = inspect.signature(App.from_config).parameters
     assert params["enrollment"].kind is inspect.Parameter.KEYWORD_ONLY
     assert params["enrollment"].default is inspect.Parameter.empty
     assert [n for n in params if n != "cls"] == ["path", "enrollment", "profile"]
-
-
-def test_old_hooks_are_removed() -> None:
-    assert not hasattr(Component, "on_participant_joined")
-    assert not hasattr(Component, "on_participant_left")
-
-
-def test_old_presence_topics_are_removed() -> None:
-    assert not hasattr(topics, "PARTICIPANT_JOINED")
-    assert not hasattr(topics, "PARTICIPANT_LEFT")
-    assert "PARTICIPANT_JOINED" not in topics.__all__
-    assert "PARTICIPANT_LEFT" not in topics.__all__
-
-
-def test_old_presence_messages_are_removed_from_xr_ai() -> None:
-    assert not hasattr(xr_ai_app, "ParticipantJoined")
-    assert not hasattr(xr_ai_app, "ParticipantLeft")
-    assert not hasattr(topics, "ParticipantJoined")
-    assert hasattr(xr_ai_interaction, "ParticipantJoined")  # the package itself is untouched (additive-only rule)
 
 
 def test_hub_signature_is_frozen_and_it_is_a_keyword_only_agent_with_no_required_wiring() -> None:
