@@ -82,6 +82,6 @@ and the smoke check.
 
 ## Related pages
 
-- {doc}`choosing-models`: roles, categories and the scorecard.
+- {doc}`choosing-models`: roles, categories and the standard profiles.
 - {doc}`/components/ai-services`: the bundled model servers and OCR serving.
 - {doc}`customizing-model-servers`: the earlier `model-servers/` launchers.

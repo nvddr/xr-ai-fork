@@ -8,14 +8,8 @@
 ## Overview
 
 Applications ask for a model by job, and a profile says which model fills each job. This guide lists the roles, the
-categories of model that may fill them, the three standard profiles, and how to read the scorecard that compares
-models on the same cases. Use it to decide what to put in `yaml/models.<profile>.json` for your application.
-
-:::{important}
-The scorecard has not been measured yet. No baselines are recorded in `evals/baselines/` (the runs need a free GPU
-host), so every number in this guide is marked "not yet measured". Do not choose a model from this page on
-performance grounds until the table is filled by `xr-ai-eval report`.
-:::
+categories of model that may fill them, and the three standard profiles. Use it to decide what to put in
+`yaml/models.<profile>.json` for your application.
 
 ## Roles
 
@@ -62,47 +56,6 @@ file format, selection order and managed servers.
 ## How to decide
 
 1. Start from the standard profile that matches where the models run.
-2. Run the eval suite for the role you are changing on both candidates, with the same profile and GPU placement.
-3. Prefer the model with the higher pass rate on the suite closest to your use; break ties on latency and GPU memory.
-4. Record a role's known limitation on the scorecard rather than working around it in the prompt.
-
-## Read the scorecard
-
-`xr-ai-eval report` writes one row per suite, role and model, from the JSONL results that `xr-ai-eval run` or
-`matrix` produced. Columns:
-
-| Column | Meaning |
-| --- | --- |
-| Suite, role, model | The cases run, the role under test, and the preset or model that filled it |
-| Pass rate | Cases that met their pass threshold, over cases run |
-| Errors | Cases that errored (counted as failed) |
-| Median latency | Wall time of the model call, over cases without an error |
-| Median tokens | Input and output tokens, when the endpoint reports usage |
-| Median GPU memory | Host-wide used GPU memory in MiB right after the call (includes other processes) |
-
-Pass rates are comparable only for the same suite version, profile and GPU placement. Cases skipped with a
-`skip_reason` write no record and do not appear.
-
-## The scorecard
-
-| Suite | Role | Model | Pass rate | Median latency | Median GPU memory |
-| --- | --- | --- | --- | --- | --- |
-| `tea-visual` | `perceive` | not yet measured | not yet measured | not yet measured | not yet measured |
-| `speech` | `speech_in` | not yet measured | not yet measured | not yet measured | not yet measured |
-| `conversation-context` | `answer` | not yet measured | not yet measured | not yet measured | not yet measured |
-
-## Regenerate the scorecard
-
-On a GPU host with no other model stack running (the procedure and the layout of `evals/baselines/` are in
-`evals/baselines/README.md`):
-
-```bash
-xr-ai-eval matrix --suite tea-visual --suite conversation-context \
-    --profiles local,hybrid --presets cosmos3_nano_reasoner,nemotron_omni --out matrix.jsonl
-xr-ai-eval report --results matrix.jsonl --out scorecard.md
-```
-
-`matrix` runs every suite against every profile and, with `--presets`, requests each preset as the model name in
-place of the profile's own. The report is deterministic: the same results produce the same file. Paste the table
-from `scorecard.md` over the placeholder rows above, and record the commit and GPU profile beside it. Refer to
-{doc}`/reference/configuration` for the profile fields.
+2. Change one role at a time, and compare the candidates on your application's own scenarios
+   (`xr-ai-dev run app.py scenarios/ --real-models`) with the same profile and GPU placement.
+3. Prefer the model that handles the cases closest to your use; break ties on latency and GPU memory.

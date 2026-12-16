@@ -33,8 +33,6 @@ dependencies = [
     "xr-ai-vad",
     "xr-ai-voicegate",
     "xr-ai-vllm",
-    "xr-ai-eval",
-    "xr-ai-eval-adapters",
     "xr-render-demo-eval",
     "xr-render-demo-worker",
     "xr-render-scene",
@@ -77,8 +75,6 @@ xr-ai-logging         = { path = "../utils/xr-ai-logging",              editable
 xr-ai-vad             = { path = "../utils/xr-ai-vad",                  editable = true }
 xr-ai-voicegate       = { path = "../utils/xr-ai-voicegate",            editable = true }
 xr-ai-vllm            = { path = "../utils/xr-ai-vllm",                 editable = true }
-xr-ai-eval            = { path = "../evals/runner",                     editable = true }
-xr-ai-eval-adapters   = { path = "../evals/adapters",                   editable = true }
 xr-render-demo-eval   = { path = "../agent-samples/xr-render-demo/eval",   editable = true }
 xr-render-demo-worker = { path = "../agent-samples/xr-render-demo/worker", editable = true }
 xr-render-scene       = { path = "../agent-samples/xr-render-demo/scene",  editable = true }
