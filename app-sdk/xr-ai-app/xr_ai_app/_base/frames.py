@@ -135,9 +135,9 @@ class FrameStream:
         """The newest frame if at most ``max_age_s`` old, else the next one within ``timeout_s``; ``None`` when none
         arrives.
 
-        As upstream's ``CurrentFrameTool``: with no fresh frame the device is first asked for one picture (a client in
-        on-demand camera mode turns its camera on for one frame), and only when it cannot give one (a live-streaming
-        client, no client) does the stream answer. The picture is not pushed into the stream.
+        As ``xr_ai_tools.current_frame.CurrentFrameTool``: with no fresh frame the device is first asked for one
+        picture (a client in on-demand camera mode turns its camera on for one frame), and only when it cannot give
+        one (a live-streaming client, no client) does the stream answer. The picture is not pushed into the stream.
         """
         frame = await self._fresh(max_age_s=max_age_s)
         if frame is not None:

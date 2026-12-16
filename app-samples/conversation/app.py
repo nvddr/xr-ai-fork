@@ -17,7 +17,7 @@ SHAPE: the kit's showcase. A Router asks Clef (`decide`) where each turn goes:
 
 A destination's admission check (one Clef call) can decline a turn; the router
 then picks again without it. Roles are the entry names of yaml/models.json
-(upstream conversation-example's): llm, router, vlm, tts. The SDK waits for
+(the conversation-example agent sample's): llm, router, vlm, tts. The SDK waits for
 those servers before it reports ready, and shows "processing" per turn.
 """
 

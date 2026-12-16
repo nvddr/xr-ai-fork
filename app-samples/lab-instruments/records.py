@@ -1,12 +1,12 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Durable output: upstream's JSONL files, records and fields.
+"""Durable output: the agent sample's JSONL files, records and fields.
 
 Each participant's files go to `<artifacts_dir>/<participant>/<session>/`
 (`p.artifacts`): `monitor.jsonl` (visual monitor), `instrument-monitoring
 .jsonl` (changes, lost instruments, state snapshots) and `foreground.jsonl`
-(each turn: query, response, tools used). As upstream, every file starts with
+(each turn: query, response, tools used). As in the agent sample, every file starts with
 a `session` line and ends with a `session_end` line when the participant
 leaves.
 """
@@ -135,7 +135,7 @@ class AnswerDialogue(Dialogue):
 def lab_tool(
     name: str, description: str, *, return_direct: bool = False
 ) -> Callable[[Any], Any]:
-    """`@tool` under upstream's name, noting each use on the turn."""
+    """`@tool` under the agent sample's name, noting each use on the turn."""
 
     def mark(function: Callable[..., Awaitable[Any]]) -> Any:
         @functools.wraps(function)

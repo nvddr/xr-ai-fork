@@ -77,7 +77,7 @@ def test_one_model_call_reads_the_marked_frame_and_is_the_answer() -> None:
     pixels = Image.open(io.BytesIO(ask.frame.image)).convert("RGB")
     assert (255, 0, 255) in {pixels.getpixel((x, 480)) for x in range(1280)}
     assert '["magenta"]' in ask.prompt
-    assert "colored X marker" in ask.system  # upstream's instrument prompt
+    assert "colored X marker" in ask.system  # the agent sample's instrument prompt
     # The tool's reply ended the tool loop: the LLM was asked once.
     assert len(fakes.calls("llm")) == 1
     assert said(report, "Device1: 23.5 C")

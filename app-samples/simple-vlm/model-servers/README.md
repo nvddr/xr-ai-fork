@@ -5,7 +5,7 @@
 
 # simple-vlm model servers
 
-This launcher starts the same local inference stack as upstream's
+This launcher starts the same local inference stack as
 `agent-samples/simple-vlm-example`: speaker ASR, Pocket TTS and the Cosmos VLM.
 It runs that sample's model-server configuration
 (`agent-samples/simple-vlm-example/model-servers/yaml/<gpu-profile>.yaml`)

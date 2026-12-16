@@ -5,8 +5,8 @@
 
 One background task per participant (`p.spawn`), started with an optional
 focus and stopped by the conversation's tools. Each look asks the VLM
-(upstream's `monitor_prompt.txt`) for a caption and whether something
-material changed since the previous caption. As upstream it never speaks:
+(the agent sample's `monitor_prompt.txt`) for a caption and whether something
+material changed since the previous caption. As in the agent sample, it never speaks:
 every look is written to `monitor.jsonl` and kept for the
 `recent_visual_history` tool, and the baseline and each change are added to
 the monitoring history the conversation reads.
@@ -121,7 +121,7 @@ class VisualMonitor(Component):
                     system=self._prompt,
                 )
             )
-        except Exception as exc:  # noqa: BLE001 - recorded, as upstream
+        except Exception as exc:  # noqa: BLE001 - recorded, as in the agent sample
             return MonitorRecord(
                 timestamp_us=now, record_type="error", error=str(exc)
             )
@@ -157,7 +157,7 @@ class Look(BaseModel):
 
 
 def parse_monitor_response(text: str, *, baseline: bool) -> Look:
-    """The VLM's JSON reply (upstream's parse_monitor_response): a baseline
+    """The VLM's JSON reply (the agent sample's parse_monitor_response): a baseline
     never counts as a change, and no change carries no summary."""
     candidate = text.strip()
     if candidate.startswith("```"):

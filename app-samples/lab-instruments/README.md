@@ -5,7 +5,7 @@
 
 # Lab instruments on the xr-ai-app core and kit
 
-Upstream's [lab instrument monitoring sample](../../agent-samples/lab-instrument-monitoring/README.md)
+The [lab instrument monitoring agent sample](../../agent-samples/lab-instrument-monitoring/README.md)
 rebuilt on the `xr_ai_app` core and its kit, `xr_ai_kit`: a deterministic
 detector, then a model. Each instrument carries a printed QR or ArUco marker.
 To read them, the app finds the markers in the camera frame with OpenCV (no
@@ -29,14 +29,14 @@ reply = await vlm.ask(marked, reading_query(colors), system=prompt)
 readings = parse_readings(str(reply), colors)  # color -> its display
 ```
 
-| Upstream | Here |
+| Agent sample | Here |
 |---|---|
-| `ForegroundAgent`: `run_tool_loop` on the omni LLM, nine tools, eight of them `return_direct` | the kit's `Conversation` on `llm` with the same nine `@tool`s (upstream's names, descriptions and argument limits) and `prompts/foreground_prompt.txt`; tools return values and the conversation speaks; the same eight are `@tool(return_direct=True)`, so their result is the answer without another LLM round, and `current_view` returns Cosmos's stream, said as it arrives (`app.py`) |
+| `ForegroundAgent`: `run_tool_loop` on the omni LLM, nine tools, eight of them `return_direct` | the kit's `Conversation` on `llm` with the same nine `@tool`s (the agent sample's names, descriptions and argument limits) and `prompts/foreground_prompt.txt`; tools return values and the conversation speaks; the same eight are `@tool(return_direct=True)`, so their result is the answer without another LLM round, and `current_view` returns Cosmos's stream, said as it arrives (`app.py`) |
 | `current_view`: `CurrentFrameTool` + `StreamingImageQueryTool`, the user's words asked of Cosmos and streamed | `p.frames.current()` and `vlm.stream(frame, turn.text, system=current_view_prompt)`, returned by the tool and spoken by the conversation as it streams |
-| `LabInstrumentAgent`: `MarkerTrackingTool`, the device map, colored X's, one Cosmos call, upstream's parser | `instruments.py`: the same detection, through the foundation's plain `MarkerDetector` (`xr_ai_tools.marker_tracking`, which `MarkerTrackingTool` is built on) called on the frame's image in a thread; the same colors, query, prompt and reply checks |
+| `LabInstrumentAgent`: `MarkerTrackingTool`, the device map, colored X's, one Cosmos call, its parser | `instruments.py`: the same detection, through the foundation's plain `MarkerDetector` (`xr_ai_tools.marker_tracking`, which `MarkerTrackingTool` is built on) called on the frame's image in a thread; the same colors, query, prompt and reply checks |
 | `InstrumentMonitorAgent` + `InstrumentAlertAgent`: per participant, scan every 5 s, say "Now tracking", "changed from", "no longer tracking"; a state snapshot every 10 s | `instrument_monitor.py`: one `p.spawn` task per participant, started and stopped by the tools, state in the task and `p.state`; the same messages, `normalize_meter_reading` and timings (`app.yaml`) |
-| `MonitorAgent`: a silent visual watch with a focus, every 5 s | `visual_monitor.py`: one `p.spawn` task per participant, upstream's prompt (focus and caption passed as data under the system prompt) and parser; it never speaks |
-| `FileOutputAgent`: per participant and session, `monitor.jsonl`, `instrument-monitoring.jsonl`, `foreground.jsonl`, `transcript.jsonl`; the `recent_visual_history` lookup | `records.py`: `p.artifacts.write_jsonl` with upstream's records and fields, `session` and `session_end` lines; `recent_visual_history` reads the visual monitor's last looks (`monitor_history_size`) |
+| `MonitorAgent`: a silent visual watch with a focus, every 5 s | `visual_monitor.py`: one `p.spawn` task per participant, the agent sample's prompt (focus and caption passed as data under the system prompt) and parser; it never speaks |
+| `FileOutputAgent`: per participant and session, `monitor.jsonl`, `instrument-monitoring.jsonl`, `foreground.jsonl`, `transcript.jsonl`; the `recent_visual_history` lookup | `records.py`: `p.artifacts.write_jsonl` with the agent sample's records and fields, `session` and `session_end` lines; `recent_visual_history` reads the visual monitor's last looks (`monitor_history_size`) |
 | History only through `recent_visual_history` | also a `ContextLog`, "monitoring history" (readings, changes, losses, the watch's baseline and changes), which the conversation reads |
 | `capture_marker_scans` | the same setting: each scanned frame under `marker-scans/` in the participant's artifacts |
 | Health probes before ready | the SDK checks every role's server (and speech) before it reports ready |
@@ -44,7 +44,7 @@ readings = parse_readings(str(reply), colors)  # color -> its display
 The monitors are `p.spawn` tasks, not the kit's `Delegate`: a delegate's back
 end gets the request but not the participant, so it cannot read their camera
 (the same reason as the conversation sample's alert). A keyed task per
-participant gives upstream's rules directly: start once, stop on request, end
+participant gives the agent sample's rules directly: start once, stop on request, end
 when the participant leaves.
 
 Left out:
@@ -59,23 +59,23 @@ Left out:
   the SDK; the trace has each turn's text.
 - `relay-events.jsonl`: the SDK's trace replaces it (`trace:` in `app.yaml`
   can also forward to Relay).
-- Upstream's `eval/` (routing and visual evals against its worker modules):
+- The agent sample's `eval/` (routing and visual evals against its worker modules):
   the scenarios below run the same paths on real models.
 
 Two differences: a tool reading earlier notes can be skipped, because the
 conversation already reads the monitoring history (asked "what changed
 recently?", the omni model answered from it without calling
 `recent_visual_history`); and simultaneous monitor messages are joined into
-one utterance rather than combined by the LLM (upstream's
+one utterance rather than combined by the LLM (the agent sample's
 `llm_update_combiner`).
 
 ## Configure
 
-`yaml/` holds upstream's files, copied unchanged except the
+`yaml/` holds the agent sample's files, copied unchanged except the
 recordings folder in `yaml/media_capture.yaml`
-(`xr-ai-app-lab-instruments`, so recordings do not mix with upstream's).
-`prompts/` holds upstream's prompt texts. `app.yaml` takes the place of
-upstream's `yaml/lab_instrument_monitoring_worker.yaml`, with the same values.
+(`xr-ai-app-lab-instruments`, so recordings do not mix with the agent sample's).
+`prompts/` holds the agent sample's prompt texts. `app.yaml` takes the place of
+its `yaml/lab_instrument_monitoring_worker.yaml`, with the same values.
 
 | File | Common changes |
 |---|---|
@@ -85,7 +85,7 @@ upstream's `yaml/lab_instrument_monitoring_worker.yaml`, with the same values.
 | `yaml/models.json` | Model endpoints; the app's roles are its entry names, `llm`, `vlm` and `tts` |
 | `yaml/device_io_hub.yaml` | Room, ports, web client, and network behavior |
 | `yaml/media_capture.yaml` | Opt-in session recording |
-| `prompts/` | The tool-routing, current-view, instrument and visual-monitor instructions (upstream's) |
+| `prompts/` | The tool-routing, current-view, instrument and visual-monitor instructions (the agent sample's) |
 
 Print the markers in
 [`agent-samples/lab-instrument-monitoring/sample-markers/`](../../agent-samples/lab-instrument-monitoring/sample-markers/README.md)
@@ -94,8 +94,8 @@ Print the markers in
 ## Run
 
 Run all commands from `app-samples/lab-instruments/`. Start the
-sample's local models first (the same stack as upstream's
-lab-instrument-monitoring; servers that already run are reused):
+sample's local models first (the same stack as the
+lab-instrument-monitoring agent sample; servers that already run are reused):
 
 ```bash
 uv run --project model-servers lab_instruments_model_servers
@@ -129,7 +129,7 @@ Ctrl+C.
 
 `scenarios/` has nine scenarios, each with scripted replies
 (`<name>.fakes.yaml`) and synthetic pictures in `scenarios/media/` (made by
-`scenarios/make_images.py` from upstream's printable markers). Marker
+`scenarios/make_images.py` from the agent sample's printable markers). Marker
 detection always runs for real.
 
 | Scenario | Checks |

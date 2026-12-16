@@ -3,7 +3,7 @@
 
 """Launch the local model servers required by the tea-making sample.
 
-They are upstream conversation-example's stack (the same GPU profiles and
+They are the conversation-example agent sample's stack (the same GPU profiles and
 stack name), without the Cosmos VLM: speaker ASR, Pocket TTS, Nemotron-3 Nano
 Omni and Clef. Servers started by either launcher are reused.
 """

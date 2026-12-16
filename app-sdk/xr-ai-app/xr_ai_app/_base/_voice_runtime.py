@@ -39,7 +39,7 @@ def build_voice_agent(app: App, profile: Profile) -> VoiceAgent | None:
 
     Returns ``None`` when ``voice.enabled`` is false. Speech in and out are the roles ``app.yaml`` names
     (``voice.speech_in``, ``voice.speech_out``), else the profile's ``speech_in`` and ``speech_out`` roles, else its
-    entries named ``stt`` and ``tts`` (what the voice package itself reads, so an upstream ``models.json`` works
+    entries named ``stt`` and ``tts`` (what the voice package itself reads, so an agent sample's ``models.json`` works
     unchanged). The voice gate is ``voice.voice_gate_yaml``, else ``voice_gate.yaml`` beside ``app.yaml``. That
     file decides whether speaker ASR is on; a ``speech_in`` entry that is the speaker service turns it on at its own
     endpoint (any other ``speech_in`` leaves the file in force). The agent never installs signal handlers (R7.3);

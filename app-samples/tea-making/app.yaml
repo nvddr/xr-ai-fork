@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-# yaml/ holds the tea sample's hub, gate and capture files (upstream's) and
+# yaml/ holds the tea sample's hub, gate and capture files (the tea agent sample's) and
 # its model profile (roles by job: perceive, answer_with_reasoning, decide,
 # speech_out).
 profile: yaml/models.json
@@ -9,7 +9,7 @@ profile: yaml/models.json
 artifacts_dir: artifacts
 voice:
   voice_gate_yaml: yaml/voice_gate.yaml
-  # Voice activity detection, as the upstream tea worker sets it.
+  # Voice activity detection, as the tea agent sample's worker sets it.
   vad: {silence_duration: 1.2, min_speech: 0.15, silero_threshold: 0.3}
 
 settings:

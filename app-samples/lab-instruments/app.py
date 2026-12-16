@@ -4,7 +4,7 @@
 """Lab instruments: read marker-labelled meters, watch them, note changes.
 
 SHAPE: the kit's tool loop. One `Conversation` on the omni LLM picks a tool
-per turn (upstream's prompt and tool set, no router):
+per turn (the agent sample's prompt and tool set, no router):
 
   current_view            the camera frame asked of Cosmos, answered as is
   lab_instruments__read   find the QR/ArUco markers (OpenCV, no model), mark
@@ -19,11 +19,11 @@ per turn (upstream's prompt and tool set, no router):
   recent_visual_history   the visual monitor's latest looks, for the model
 
 Tools return values; the conversation is the only speaker. Eight tools are
-`return_direct` (upstream's flags): their result is the answer, said as it
+`return_direct` (the agent sample's flags): their result is the answer, said as it
 is (the view as Cosmos streams it) without asking the LLM again. The
 monitors' notes go to a `ContextLog` the conversation reads, and every
 record to JSONL files (records.py). Roles are the entry names of
-yaml/models.json (upstream's): llm, vlm, tts. The SDK waits for those
+yaml/models.json (the agent sample's): llm, vlm, tts. The SDK waits for those
 servers before it reports ready.
 """
 
@@ -109,7 +109,7 @@ watcher = app.add(
     )
 )
 
-# -- the tools: upstream's names, descriptions and return_direct flags -------
+# -- the tools: the agent sample's names, descriptions and return_direct flags
 
 CURRENT_VIEW_PROMPT = prompt("current_view_prompt")
 NO_DESCRIPTION = (
@@ -138,7 +138,7 @@ async def current_view(p: Participant, turn: Turn) -> str | AsyncIterator[str]:
 
 
 async def _or_no_description(parts: AsyncIterator[str]) -> AsyncIterator[str]:
-    """The stream as it comes; upstream's text if it brought nothing."""
+    """The stream as it comes; the agent sample's text if it brought nothing."""
     said = False
     async with contextlib.aclosing(parts):  # an answer cut off stops Cosmos
         async for part in parts:

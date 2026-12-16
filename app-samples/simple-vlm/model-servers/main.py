@@ -3,7 +3,7 @@
 
 """Launch the local model servers required by the simple-vlm sample.
 
-They are exactly upstream's simple-vlm-example stack: the same services, GPU
+They are exactly the simple-vlm-example agent sample's stack: the same services, GPU
 profiles and stack name, so either launcher reuses or stops the same servers.
 """
 from __future__ import annotations

@@ -3,7 +3,7 @@
 
 """Launch the local model servers required by the conversation sample.
 
-They are exactly upstream's conversation-example stack: the same services, GPU
+They are exactly the conversation-example agent sample's stack: the same services, GPU
 profiles and stack name, so either launcher reuses or stops the same servers.
 """
 

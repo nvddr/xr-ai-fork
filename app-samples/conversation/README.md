@@ -5,7 +5,7 @@
 
 # Conversation on the xr-ai-app core and kit
 
-Upstream's [conversation example](../../agent-samples/conversation-example/README.md)
+The [conversation example](../../agent-samples/conversation-example/README.md) agent sample
 rebuilt on the `xr_ai_app` core and its kit, `xr_ai_kit`: a voice-and-vision
 assistant whose turns Clef routes to four destinations. A participant can
 talk about anything, ask about what the camera shows now, take notes that
@@ -14,32 +14,32 @@ visible. When the client streams no video, a question about the view takes
 one picture (the web client's on-demand camera mode). Answers stream to
 Pocket TTS and to the web client.
 
-| Upstream | Here |
+| Agent sample | Here |
 |---|---|
 | `xr_ai_routing.AgentRouter` over Clef | the kit's `Router` with `decide=app.role("router")` (`app.py`) |
-| `Conversation` + `ContextManager` (dialogue and notes, half the budget each) | the kit's `Conversation` on `llm`, `context=[dialogue.log, notes]`: the kit `Dialogue`'s log and a `notes` `SummarizingLog`, each folded by `llm` when it outgrows its budget; routed as `OneShotDestination("conversation", <upstream's routing text>, conversation.answer)` |
+| `Conversation` + `ContextManager` (dialogue and notes, half the budget each) | the kit's `Conversation` on `llm`, `context=[dialogue.log, notes]`: the kit `Dialogue`'s log and a `notes` `SummarizingLog`, each folded by `llm` when it outgrows its budget; routed as `OneShotDestination("conversation", <the agent sample's routing text>, conversation.answer)` |
 | `VisualObservationAgent` (`CurrentFrameTool` + `StreamingImageQueryTool`) | `current_view.py`: `p.frames.current()` (a fresh frame, else one picture on demand) and `vlm.stream(frame, question)` |
-| `NoteTakingAgent`: Clef classifies, holds focus, hands questions off, shares each note with the conversation | `note_taking.py` (a custom destination, a `RouterDestination` the component builds in `__init__` from its own methods: upstream's note prompt names five actions, readback among them, which the kit's `StartStopDestination` does not have): Clef classifies in the destination's admission check (`admit=`; a question is declined, so the router answers it elsewhere); focus is the destination's own state (`focused=`); each note goes to the `notes` log |
-| `VisualAlertAgent`: compile the request, then per frame a Clef relevance screen and a race of a Clef image decision against a Cosmos observation judged by Clef; "Alert" (urgent) and a description, once | `visual_alert.py`: the same admission (Clef) and compile (LLM) steps, then one Clef image decision per new frame in a background task (`p.spawn`); "Alert" (urgent) and Cosmos's description of that frame, once. Kept: upstream's prompts, its decision criteria and spoken texts, one alert per participant. Left out: the relevance screen and the race (they save Cosmos calls and add a second opinion; the check stays one call). Changed: the request is compiled with reasoning on (upstream turns it off for speed): without it the omni model answered "unclear" to about half of the clear requests tried on this stack, upstream's exact input included; with it, to none |
+| `NoteTakingAgent`: Clef classifies, holds focus, hands questions off, shares each note with the conversation | `note_taking.py` (a custom destination, a `RouterDestination` the component builds in `__init__` from its own methods: the agent sample's note prompt names five actions, readback among them, which the kit's `StartStopDestination` does not have): Clef classifies in the destination's admission check (`admit=`; a question is declined, so the router answers it elsewhere); focus is the destination's own state (`focused=`); each note goes to the `notes` log |
+| `VisualAlertAgent`: compile the request, then per frame a Clef relevance screen and a race of a Clef image decision against a Cosmos observation judged by Clef; "Alert" (urgent) and a description, once | `visual_alert.py`: the same admission (Clef) and compile (LLM) steps, then one Clef image decision per new frame in a background task (`p.spawn`); "Alert" (urgent) and Cosmos's description of that frame, once. Kept: the agent sample's prompts, its decision criteria and spoken texts, one alert per participant. Left out: the relevance screen and the race (they save Cosmos calls and add a second opinion; the check stays one call). Changed: the request is compiled with reasoning on (the agent sample turns it off for speed): without it the omni model answered "unclear" to about half of the clear requests tried on this stack, the agent sample's exact input included; with it, to none |
 | Route-aware acknowledgment, off by default | the kit's `Ack` on `llm`, off by default (`settings.ack_delay_s`) |
 | Health probes before ready | the SDK checks every role's server (and speech) before it reports ready |
 
 The alert is a `p.spawn` task, not the kit's `Delegate`: a delegate's back end
 gets the request but not the participant, so it cannot read their camera, and
 it speaks its result as an ordinary (not urgent) message and keeps it in a
-results log. One keyed task per participant gives upstream's rules directly: a
+results log. One keyed task per participant gives the agent sample's rules directly: a
 new alert replaces the running one, "cancel" stops it, and it ends when the
 participant leaves. The alert checks the frames the client streams
 (`p.frames.every`); in on-demand camera mode `every()` takes one picture per
-check instead, as upstream does.
+check instead, as the agent sample does.
 
 ## Configure
 
-`yaml/` holds upstream's files, copied unchanged except the
+`yaml/` holds the agent sample's files, copied unchanged except the
 recordings folder in `yaml/media_capture.yaml` (`xr-ai-app-conversation`, so
-recordings do not mix with upstream's).
-`prompts/` holds upstream's prompt texts. `app.yaml` takes the place of
-upstream's `yaml/conversation_example_worker.yaml`, with the same values.
+recordings do not mix with the agent sample's).
+`prompts/` holds the agent sample's prompt texts. `app.yaml` takes the place of
+its `yaml/conversation_example_worker.yaml`, with the same values.
 
 | File | Common changes |
 |---|---|
@@ -48,12 +48,12 @@ upstream's `yaml/conversation_example_worker.yaml`, with the same values.
 | `yaml/models.json` | Model endpoints; the app's roles are its entry names, `llm`, `router`, `vlm` and `tts` |
 | `yaml/device_io_hub.yaml` | Room, ports, web client, and network behavior |
 | `yaml/media_capture.yaml` | Opt-in session recording |
-| `prompts/` | The conversation, current-view, note and alert instructions (upstream's) |
+| `prompts/` | The conversation, current-view, note and alert instructions (the agent sample's) |
 
 ## Run
 
 Run all commands from `app-samples/conversation/`. Start the sample's
-local models first (the same stack as upstream's conversation-example;
+local models first (the same stack as the conversation-example agent sample;
 servers that already run are reused):
 
 ```bash

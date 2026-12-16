@@ -6,11 +6,11 @@ profile: ../models.json
 # Packets land in artifacts/<participant>/sessions/<session-id>/.
 artifacts_dir: artifacts
 voice:
-  voice_gate_yaml: ../yaml/voice_gate.yaml  # upstream conversation-example's
+  voice_gate_yaml: ../yaml/voice_gate.yaml  # the conversation-example agent sample's
   # Acknowledgements queue; they never cut each other off.
   interrupt_on_supersede: false
   vad:
-    # As upstream's worker sets it.
+    # As the agent sample's worker sets it.
     silence_duration: 0.4
     min_speech: 0.1
     silero_threshold: 0.5

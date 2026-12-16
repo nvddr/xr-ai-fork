@@ -7,8 +7,8 @@
 
 The same stack as `../simple-vlm/main.py`, for every sample in this folder:
 they share one model stack (`models.json`, started by `model-servers/`) and
-one set of hub, voice-gate and session-recording files (`yaml/`, upstream
-conversation-example's). The app process is the sample's own uv project,
+one set of hub, voice-gate and session-recording files (`yaml/`, the
+conversation-example agent sample's). The app process is the sample's own uv project,
 run as its `<name>_app` script with its `app.yaml` (`01-hello-voice` ->
 `hello_voice_app`). Model servers are never started here.
 """

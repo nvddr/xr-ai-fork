@@ -5,7 +5,7 @@
 
 # lab instruments model servers
 
-This launcher starts the same local inference stack as upstream's
+This launcher starts the same local inference stack as
 `agent-samples/lab-instrument-monitoring`: speaker ASR, Pocket TTS,
 Nemotron-3 Nano Omni and the Cosmos VLM. It runs that sample's model-server
 configuration

@@ -12,7 +12,7 @@
 
 The detector is the foundation's plain `MarkerDetector` (a function of one
 image: no hub, no frame source). The colors, the prompt, the query and the
-checks on the reply are upstream's
+checks on the reply are the agent sample's
 (`lab_instrument_monitoring_worker/instruments.py`). The reply is parsed
 rather than asked for as structured output: its checks (a duplicated key,
 two colors on one display, a color word as a reading) are not a schema.
@@ -59,7 +59,7 @@ UNREADABLE = (
 
 
 class Sighting(BaseModel):
-    """A configured instrument's marker seen in a frame (upstream's fields)."""
+    """A configured instrument's marker seen in a frame (the agent sample's fields)."""
 
     model_config = ConfigDict(extra="forbid")
     timestamp_us: int = Field(ge=0)
@@ -129,7 +129,7 @@ class InstrumentReader:
         )
         if frame is None:
             return ReadResult(available=False, message=NO_FRAME)
-        if self._keep_scans:  # upstream's capture_marker_scans
+        if self._keep_scans:  # the agent sample's capture_marker_scans
             name = f"{clock.wall_us()}-frame-{frame.timestamp_us}"
             name += f"-seq-{frame.sequence}.{frame.mime_type.split('/')[-1]}"
             await p.artifacts.write_blob(f"marker-scans/{name}", frame.image)
@@ -161,7 +161,7 @@ class InstrumentReader:
             reply = await self._vlm.ask(
                 marked, reading_query(colors), system=self._prompt
             )
-        except Exception:  # noqa: BLE001 - say so, as upstream
+        except Exception:  # noqa: BLE001 - say so, as the agent sample does
             return ReadResult(
                 sightings=sightings, available=False, message=NO_MODEL
             )
@@ -190,7 +190,7 @@ class InstrumentReader:
 
 # -- the detector ------------------------------------------------------------
 
-DETECTOR = MarkerDetector()  # QR and ArUco (DICT_4X4_50), as upstream's tool
+DETECTOR = MarkerDetector()  # QR and ArUco (DICT_4X4_50), as the agent sample's tool
 log = logging.getLogger(__name__)
 
 
@@ -199,7 +199,7 @@ async def scan_markers(image: bytes) -> list[TrackedMarker] | None:
     try:
         with clock.held():  # OpenCV on a thread: a virtual clock waits
             return await asyncio.to_thread(DETECTOR.detect, image)
-    except Exception:  # noqa: BLE001 - a frame that does not decode, as upstream
+    except Exception:  # noqa: BLE001 - a frame that does not decode, as the agent sample
         log.exception("marker extraction failed")
         return None
 
@@ -255,7 +255,7 @@ def annotate(frame: Frame, colored: list[ColoredMarker]) -> Frame:
 
 
 def reading_query(colors: list[str]) -> str:
-    """Upstream's question for the colored X's (`_reading_query`)."""
+    """The agent sample's question for the colored X's (`_reading_query`)."""
     template = json.dumps(
         {c: {"reading": "UNKNOWN", "display_bbox": None} for c in colors}
     )
@@ -274,7 +274,7 @@ def reading_query(colors: list[str]) -> str:
     )
 
 
-# -- checking the reply (upstream's _parse_joint_readings) -------------------
+# -- checking the reply (the agent sample's _parse_joint_readings) -----------
 
 Box = tuple[float, float, float, float]
 

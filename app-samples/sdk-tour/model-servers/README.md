@@ -6,7 +6,7 @@
 # Model servers for the SDK tour samples
 
 One launcher for every sample in `sdk-tour/` (`01` to `12`). Their shared
-profile, `../models.json`, names upstream `agent-samples/conversation-example`'s
+profile, `../models.json`, names the `agent-samples/conversation-example`
 models (Cosmos on :8100 for `perceive`, Nemotron-3 Nano Omni on :8108 for
 the two `answer_*` roles, Clef on :8120 for `decide`, Pocket TTS on :8105 for
 `speech_out`, speaker ASR on :8102 for `speech_in`), so this launcher starts

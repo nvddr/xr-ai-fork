@@ -55,6 +55,6 @@ class CurrentView(Component):
 
 
 def _minute(timestamp_us: int) -> str:
-    """The frame's time to the minute, as upstream labels it."""
+    """The frame's time to the minute, as the agent sample labels it."""
     moment = datetime.fromtimestamp(timestamp_us / 1_000_000, UTC)
     return moment.strftime("%Y-%m-%d %H:%M UTC")

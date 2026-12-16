@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-"""The live path: speech in as upstream configures it, the on-demand picture, readiness, busy/idle.
+"""The live path: speech in as the agent samples configure it, the on-demand picture, readiness, busy/idle.
 
 Each test runs without a hub process or a model server: the voice agent is built but never run, endpoints are stubs,
 and model clients are fakes with ``health``/``stream_images``.
@@ -26,15 +26,15 @@ from xr_ai_app.testing import solid_frame
 from xr_ai_hub._types import ImageCaptureData
 
 REPO = Path(__file__).resolve().parents[3]
-UPSTREAM = REPO / "agent-samples" / "simple-vlm-example" / "yaml"
+AGENT_SAMPLE_YAML = REPO / "agent-samples" / "simple-vlm-example" / "yaml"
 SAMPLE = REPO / "app-samples" / "simple-vlm"
 
 
-def _upstream_app(tmp_path: Path, app_yaml: str) -> Path:
-    """An app directory holding upstream simple-vlm's models.json and voice_gate.yaml, unchanged."""
+def _agent_sample_app(tmp_path: Path, app_yaml: str) -> Path:
+    """An app directory holding the simple-vlm-example agent sample's models.json and voice_gate.yaml, unchanged."""
     (tmp_path / "yaml").mkdir()
     for name in ("models.json", "voice_gate.yaml"):
-        shutil.copy(UPSTREAM / name, tmp_path / "yaml" / name)
+        shutil.copy(AGENT_SAMPLE_YAML / name, tmp_path / "yaml" / name)
     (tmp_path / "app.yaml").write_text(app_yaml)
     return tmp_path / "app.yaml"
 
@@ -46,7 +46,7 @@ async def _close(app: App, voice: Any) -> None:
 
 
 def _same_but_the_recordings_folder(copy: Path, original: Path, folder: str) -> None:
-    """``copy`` is upstream's ``media_capture.yaml`` with exactly one line changed: its own recordings folder."""
+    """``copy`` is the agent sample's ``media_capture.yaml`` with one line changed: its own recordings folder."""
     text = original.read_text()
     old = next(line for line in text.splitlines() if line.startswith("out_dir: "))
     assert text.count(old) == 1
@@ -54,54 +54,54 @@ def _same_but_the_recordings_folder(copy: Path, original: Path, folder: str) -> 
     assert copy.read_text() != text
 
 
-# --- speech in and out from upstream's files -------------------------------------------------------------------------
+# --- speech in and out from the agent sample's files -----------------------------------------------------------------
 
 
-def test_the_sample_carries_upstreams_model_and_gate_files_unchanged() -> None:
+def test_the_sample_carries_its_agent_samples_model_and_gate_files_unchanged() -> None:
     for name in ("models.json", "voice_gate.yaml"):
-        assert (SAMPLE / "yaml" / name).read_bytes() == (UPSTREAM / name).read_bytes()
+        assert (SAMPLE / "yaml" / name).read_bytes() == (AGENT_SAMPLE_YAML / name).read_bytes()
     capture = "media_capture.yaml"
-    _same_but_the_recordings_folder(SAMPLE / "yaml" / capture, UPSTREAM / capture, "xr-ai-app-simple-vlm")
+    _same_but_the_recordings_folder(SAMPLE / "yaml" / capture, AGENT_SAMPLE_YAML / capture, "xr-ai-app-simple-vlm")
 
 
-def test_the_conversation_sample_carries_upstreams_files_and_prompts_unchanged() -> None:
-    upstream = REPO / "agent-samples" / "conversation-example"
+def test_the_conversation_sample_carries_its_agent_samples_files_and_prompts_unchanged() -> None:
+    agent_sample = REPO / "agent-samples" / "conversation-example"
     sample = REPO / "app-samples" / "conversation"
     for name in ("models.json", "voice_gate.yaml"):
-        assert (sample / "yaml" / name).read_bytes() == (upstream / "yaml" / name).read_bytes()
+        assert (sample / "yaml" / name).read_bytes() == (agent_sample / "yaml" / name).read_bytes()
     capture = "yaml/media_capture.yaml"
-    _same_but_the_recordings_folder(sample / capture, upstream / capture, "xr-ai-app-conversation")
+    _same_but_the_recordings_folder(sample / capture, agent_sample / capture, "xr-ai-app-conversation")
     prompts = sorted((sample / "prompts").glob("*.txt"))
     assert len(prompts) == 7
     for prompt in prompts:
-        original = upstream / "worker" / "conversation_example_worker" / "prompts" / prompt.name
+        original = agent_sample / "worker" / "conversation_example_worker" / "prompts" / prompt.name
         assert prompt.read_bytes() == original.read_bytes()
 
 
-def test_the_lab_instruments_sample_carries_upstreams_files_and_prompts_unchanged() -> None:
-    upstream = REPO / "agent-samples" / "lab-instrument-monitoring"
+def test_the_lab_instruments_sample_carries_its_agent_samples_files_and_prompts_unchanged() -> None:
+    agent_sample = REPO / "agent-samples" / "lab-instrument-monitoring"
     sample = REPO / "app-samples" / "lab-instruments"
     for name in ("models.json", "voice_gate.yaml", "device_map.yaml"):
-        assert (sample / "yaml" / name).read_bytes() == (upstream / "yaml" / name).read_bytes()
+        assert (sample / "yaml" / name).read_bytes() == (agent_sample / "yaml" / name).read_bytes()
     capture = "yaml/media_capture.yaml"
-    _same_but_the_recordings_folder(sample / capture, upstream / capture, "xr-ai-app-lab-instruments")
+    _same_but_the_recordings_folder(sample / capture, agent_sample / capture, "xr-ai-app-lab-instruments")
     prompts = sorted((sample / "prompts").glob("*.txt"))
     assert len(prompts) == 4
     for prompt in prompts:
-        original = upstream / "worker" / "lab_instrument_monitoring_worker" / "prompts" / prompt.name
+        original = agent_sample / "worker" / "lab_instrument_monitoring_worker" / "prompts" / prompt.name
         assert prompt.read_bytes() == original.read_bytes()
 
 
 TOUR = REPO / "app-samples" / "sdk-tour"
 
 
-def test_the_sdk_tour_group_carries_upstream_conversations_hub_and_voice_files() -> None:
-    upstream = REPO / "agent-samples" / "conversation-example" / "yaml"
-    assert (TOUR / "yaml" / "voice_gate.yaml").read_bytes() == (upstream / "voice_gate.yaml").read_bytes()
+def test_the_sdk_tour_group_carries_the_conversation_agent_samples_hub_and_voice_files() -> None:
+    agent_sample = REPO / "agent-samples" / "conversation-example" / "yaml"
+    assert (TOUR / "yaml" / "voice_gate.yaml").read_bytes() == (agent_sample / "voice_gate.yaml").read_bytes()
     capture = "media_capture.yaml"
-    _same_but_the_recordings_folder(TOUR / "yaml" / capture, upstream / capture, "xr-ai-app-sdk-tour")
+    _same_but_the_recordings_folder(TOUR / "yaml" / capture, agent_sample / capture, "xr-ai-app-sdk-tour")
     hub = (TOUR / "yaml" / "device_io_hub.yaml").read_text()
-    assert hub == (upstream / "device_io_hub.yaml").read_text()  # the same depth as upstream's
+    assert hub == (agent_sample / "device_io_hub.yaml").read_text()  # the same depth as the agent sample's
     assert (TOUR / "yaml" / "../../../client-samples/web").resolve() == REPO / "client-samples" / "web"
 
 
@@ -129,8 +129,8 @@ def test_the_sdk_tour_launcher_runs_each_samples_app_with_its_own_project_and_th
     assert [p.name for p in launch.processes("01-hello-voice", capture=True)] == ["hub", "capture", "app"]
 
 
-async def test_upstreams_files_give_required_speaker_asr_and_the_tts_entry(tmp_path) -> None:
-    path = _upstream_app(
+async def test_the_agent_samples_files_give_required_speaker_asr_and_the_tts_entry(tmp_path) -> None:
+    path = _agent_sample_app(
         tmp_path,
         "profile: yaml/models.json\n"
         "voice: {voice_gate_yaml: yaml/voice_gate.yaml, speech_out: tts, text_input: false}\n",
@@ -141,7 +141,7 @@ async def test_upstreams_files_give_required_speaker_asr_and_the_tts_entry(tmp_p
     speaker = session.voice_gate._speaker
     assert (speaker.backend, speaker.base_url) == ("required", "http://127.0.0.1:8102")
     assert session.voice_gate._mode == "conversation"
-    assert session.stt is None  # speaker-only, as upstream's worker: no batch STT client
+    assert session.stt is None  # speaker-only, as the agent sample's worker: no batch STT client
     assert session.tts is app._closeables[-1]  # the app closes it
     assert voice.text_input is False  # voice.text_input in app.yaml reaches the voice agent
     assert set(app._probes) == {"tts"}  # speech out is waited for before ready
@@ -150,7 +150,7 @@ async def test_upstreams_files_give_required_speaker_asr_and_the_tts_entry(tmp_p
 
 
 async def test_without_a_voice_component_speech_out_is_the_tts_entry(tmp_path) -> None:
-    path = _upstream_app(tmp_path, "profile: yaml/models.json\nvoice: {voice_gate_yaml: yaml/voice_gate.yaml}\n")
+    path = _agent_sample_app(tmp_path, "profile: yaml/models.json\nvoice: {voice_gate_yaml: yaml/voice_gate.yaml}\n")
     app = App.from_config(path, enrollment=PerConnection(admit=None))
     voice = build_voice_agent(app, app._load_profile())
     assert voice.text_input is True
@@ -171,7 +171,7 @@ async def test_a_speaker_speech_in_turns_speaker_asr_on_and_a_batch_one_leaves_t
     batch.mkdir()
     models["models"]["speech_in"] = {"adapter": {"preset": "parakeet_stt"}, "endpoint": {"base_url": "http://x:1"}}
     (batch / "models.json").write_text(json.dumps(models))
-    shutil.copy(UPSTREAM / "voice_gate.yaml", batch / "voice_gate.yaml")  # speaker required
+    shutil.copy(AGENT_SAMPLE_YAML / "voice_gate.yaml", batch / "voice_gate.yaml")  # speaker required
     (batch / "app.yaml").write_text("{}")
     app = App.from_config(batch / "app.yaml", enrollment=PerConnection(admit=None))
     voice = build_voice_agent(app, app._load_profile())
@@ -182,8 +182,8 @@ async def test_a_speaker_speech_in_turns_speaker_asr_on_and_a_batch_one_leaves_t
 
 
 async def test_the_voice_gate_named_in_app_yaml_wins_over_the_one_beside_it(tmp_path) -> None:
-    path = _upstream_app(tmp_path, "profile: yaml/models.json\nvoice: {voice_gate_yaml: yaml/voice_gate.yaml}\n")
-    gate = (UPSTREAM / "voice_gate.yaml").read_text()
+    path = _agent_sample_app(tmp_path, "profile: yaml/models.json\nvoice: {voice_gate_yaml: yaml/voice_gate.yaml}\n")
+    gate = (AGENT_SAMPLE_YAML / "voice_gate.yaml").read_text()
     (tmp_path / "voice_gate.yaml").write_text(gate.replace("backend: required", "backend: auto"))
     app = App.from_config(path, enrollment=PerConnection(admit=None))
     voice = build_voice_agent(app, app._load_profile())
@@ -192,7 +192,7 @@ async def test_the_voice_gate_named_in_app_yaml_wins_over_the_one_beside_it(tmp_
 
 
 def test_speech_roles_in_app_yaml_are_role_names(tmp_path) -> None:
-    path = _upstream_app(tmp_path, "profile: yaml/models.json\nvoice: {speech_out: 3}\n")
+    path = _agent_sample_app(tmp_path, "profile: yaml/models.json\nvoice: {speech_out: 3}\n")
     with pytest.raises(ValueError, match="voice.speech_out must be a role name"):
         App.from_config(path, enrollment=PerConnection(admit=None))
 
@@ -217,7 +217,7 @@ def test_the_hub_endpoint_subscribes_to_data_for_picture_replies() -> None:
 
 
 class CapturingEndpoint:
-    """What upstream's capture source needs from a ``ProcessorEndpoint``; the client answers with ``reply``."""
+    """What ``xr_ai_hub``'s capture source needs from a ``ProcessorEndpoint``; the client answers with ``reply``."""
 
     def __init__(self, reply: bytes | None, mime: str = "image/png") -> None:
         self.connected_participants = frozenset({"p1"})
@@ -243,7 +243,7 @@ class CapturingEndpoint:
         self.cancels.append(cancel)
 
 
-async def test_client_pictures_go_through_upstreams_capture_source() -> None:
+async def test_client_pictures_go_through_the_hub_packages_capture_source() -> None:
     endpoint = CapturingEndpoint(_png())
     take = client_pictures(endpoint)
     frame = await take("p1")

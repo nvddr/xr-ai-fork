@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """Write the scenarios' synthetic pictures to media/ (committed; rerun to
-regenerate): bench instruments with a large display and one of upstream's
+regenerate): bench instruments with a large display and one of the agent sample's
 printable markers (agent-samples/lab-instrument-monitoring/sample-markers/)
 on the housing.
 
@@ -29,7 +29,7 @@ MARKER_PX = 230
 
 def unknown_aruco() -> Image.Image:
     """ArUco id 7 (DICT_4X4_50), which yaml/device_map.yaml does not name,
-    with the same white border as upstream's printed markers."""
+    with the same white border as the agent sample's printed markers."""
     dictionary = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50)
     marker = Image.fromarray(cv2.aruco.generateImageMarker(dictionary, 7, 896))
     framed = Image.new("L", (1024, 1024), 255)

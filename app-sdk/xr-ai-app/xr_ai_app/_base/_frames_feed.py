@@ -23,7 +23,7 @@ used when it is within a day of the local clock and the local receive time other
 pts would make every frame look stale). With ``clock="receive"`` the local time at which the pixels
 arrived is always used: immune to device skew, late by the signal-to-fetch delay.
 
-On-demand pictures: each participant's ``p.frames`` can ask the client for one still image (upstream's
+On-demand pictures: each participant's ``p.frames`` can ask the client for one still image (``xr_ai_hub``'s
 ``_ClientImageCaptureSource``; the reply arrives on ``data.<pid>.camera.capture.response``, hence ``Subscribe.DATA``).
 A client in the web client's on-demand camera mode turns its camera on for one frame; a live-streaming client
 rejects the request and the stream answers instead.
@@ -71,7 +71,7 @@ def hub_endpoint() -> Any:
 
     The endpoint exits the process when a callback raises, so every callback registered on it contains its own
     errors: ``HubFrameFeed._on_signal`` itself, ``Hub``'s participant callback through its component scope, and the
-    two of upstream's capture source, which only resolve its own futures (a reply's JSON is parsed under a guard).
+    two of ``xr_ai_hub``'s capture source, which only resolve its own futures (a reply's JSON is parsed under a guard).
     """
     from xr_ai_hub import ProcessorEndpoint, Subscribe  # noqa: PLC0415
 
@@ -81,8 +81,8 @@ def hub_endpoint() -> Any:
 def client_pictures(endpoint: Any) -> Callable[[str], Awaitable[Frame | None]]:
     """Return ``take(participant_id)``: one still image from that participant's client, ``None`` when unavailable.
 
-    Wraps upstream's ``_ClientImageCaptureSource`` on ``endpoint`` (which must subscribe to data). Cancelling ``take``
-    cancels the request on the client. Call before registering other participant callbacks on a test double.
+    Wraps ``xr_ai_hub``'s ``_ClientImageCaptureSource`` on ``endpoint`` (which must subscribe to data). Cancelling
+    ``take`` cancels the request on the client. Call before registering other participant callbacks on a test double.
     """
     from xr_ai_hub._image_capture import (  # noqa: PLC0415
         _ClientImageCaptureSource,

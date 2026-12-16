@@ -3,7 +3,7 @@
 
 """Launch the local model servers required by the lab instruments sample.
 
-They are exactly upstream's lab-instrument-monitoring stack: the same
+They are exactly the lab-instrument-monitoring agent sample's stack: the same
 services, GPU profiles and stack name, so either launcher reuses or stops the
 same servers.
 """

@@ -6,7 +6,7 @@
 ``App`` records one probe per model client it builds (every role the app binds, and speech out); before the voice
 pipeline starts, or the ready file is written, it waits until every probe passes, polling like the voice package's
 own service wait. A vision model is not only asked whether it is up: it answers one small image request, so the first
-user question does not pay the multimodal warm-up (as upstream's simple-vlm sample does). Speaker speech recognition
+user question does not pay the multimodal warm-up (as the simple-vlm agent sample does). Speaker speech recognition
 is waited for by the voice pipeline itself when the voice gate requires it.
 """
 

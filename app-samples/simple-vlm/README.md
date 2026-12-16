@@ -5,7 +5,7 @@
 
 # Simple VLM on the xr-ai-app core
 
-Upstream's [simple VLM example](../../agent-samples/simple-vlm-example/README.md)
+The [simple VLM example](../../agent-samples/simple-vlm-example/README.md) agent sample
 rebuilt on the `xr_ai_app` core alone (no kit): the smallest complete
 voice-and-vision application. A participant asks a spoken or typed question
 about the current camera view. The app uses the newest video frame when the
@@ -21,9 +21,9 @@ question is being answered, and asks for a picture when no frame is streamed.
 
 ## Configure
 
-`yaml/` holds upstream's files, copied unchanged except the
+`yaml/` holds the agent sample's files, copied unchanged except the
 recordings folder in `yaml/media_capture.yaml` (`xr-ai-app-simple-vlm`, so
-recordings do not mix with upstream's).
+recordings do not mix with the agent sample's).
 
 | File | Common changes |
 |---|---|
@@ -32,12 +32,12 @@ recordings do not mix with upstream's).
 | `yaml/models.json` | Model endpoints; the app's roles are its entry names, `vlm` and `tts` |
 | `yaml/device_io_hub.yaml` | Room, ports, web client, and network behavior |
 | `yaml/media_capture.yaml` | Opt-in session recording |
-| `prompts/system.txt` | The vision model's instructions (upstream's) |
+| `prompts/system.txt` | The vision model's instructions (the agent sample's) |
 
 ## Run
 
 Run all commands from `app-samples/simple-vlm/`. Start the sample's
-local models first (the same stack as upstream's simple-vlm-example; servers
+local models first (the same stack as the simple-vlm-example agent sample; servers
 that already run are reused):
 
 ```bash

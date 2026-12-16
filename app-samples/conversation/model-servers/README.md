@@ -5,7 +5,7 @@
 
 # conversation model servers
 
-This launcher starts the same local inference stack as upstream's
+This launcher starts the same local inference stack as
 `agent-samples/conversation-example`: speaker ASR, Pocket TTS, Nemotron-3 Nano
 Omni, the Cosmos VLM and Clef. It runs that sample's model-server
 configuration

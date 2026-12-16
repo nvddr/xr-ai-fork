@@ -42,7 +42,7 @@ FOCUSED = {
         "question seeking an answer is handoff even while focused."
     ),
 }
-# Upstream also offers "finish" here and declines it; five choices.
+# The agent sample also offers "finish" here and declines it; five choices.
 UNFOCUSED = {
     "start": "The participant explicitly wants to begin a note-taking session.",
     "capture": FOCUSED["capture"],

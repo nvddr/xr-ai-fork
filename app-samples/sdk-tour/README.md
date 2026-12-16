@@ -20,9 +20,9 @@ thing a stack needs:
 
 | Here | What it is |
 |---|---|
-| `models.json` | the shared model profile: roles `perceive` (Cosmos, :8100), `answer_with_reasoning` and `answer_lightweight` (Nemotron-3 Nano Omni, :8108), `decide` (Clef, :8120), `speech_out` (Pocket TTS, :8105), `speech_in` (speaker ASR, :8102): upstream `agent-samples/conversation-example`'s stack |
-| `model-servers/` | the one launcher for that stack (upstream conversation-example's, unchanged) |
-| `yaml/` | DeviceIOHub, voice-gate and session-recording settings, upstream conversation-example's (recordings go to `~/.local/share/xr-ai/captures/xr-ai-app-sdk-tour`) |
+| `models.json` | the shared model profile: roles `perceive` (Cosmos, :8100), `answer_with_reasoning` and `answer_lightweight` (Nemotron-3 Nano Omni, :8108), `decide` (Clef, :8120), `speech_out` (Pocket TTS, :8105), `speech_in` (speaker ASR, :8102): the `agent-samples/conversation-example` stack |
+| `model-servers/` | the one launcher for that stack (the conversation-example agent sample's, unchanged) |
+| `yaml/` | DeviceIOHub, voice-gate and session-recording settings, the conversation-example agent sample's (recordings go to `~/.local/share/xr-ai/captures/xr-ai-app-sdk-tour`) |
 | `launch.py`, `pyproject.toml` | the one launcher for DeviceIOHub plus any sample's app: `uv run sdk-tour <sample>` |
 | `NN-name/` | the samples; each is its own uv project (`app.py`, `app.yaml`, `scenarios/`) |
 

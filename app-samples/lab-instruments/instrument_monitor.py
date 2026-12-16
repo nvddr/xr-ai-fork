@@ -6,7 +6,7 @@ when one is found, when its reading changes, and when it is lost.
 
 One background task per participant (`p.spawn`), started and stopped by the
 conversation's tools. Readings are compared by number and unit
-(`normalize_meter_reading`, upstream's), so "23.50 C" after "23.5 C" is no
+(`normalize_meter_reading`, the agent sample's), so "23.50 C" after "23.5 C" is no
 change. Every change and loss is said, written to `instrument-monitoring.jsonl`
 and added to the monitoring history the conversation reads; a snapshot of all
 tracked instruments is written every `state_every_s`.
@@ -118,7 +118,7 @@ class InstrumentMonitor(Component):
 
 
 def spoken(event: InstrumentChange | InstrumentLost) -> str:
-    """What the monitor says (upstream's InstrumentAlertAgent)."""
+    """What the monitor says (the agent sample's InstrumentAlertAgent)."""
     name, reading = event.device_name, event.meter_reading
     if isinstance(event, InstrumentLost):
         return (
@@ -208,7 +208,7 @@ def lost(
     return events
 
 
-# -- comparing readings (upstream's normalize_meter_reading) -----------------
+# -- comparing readings (the agent sample's normalize_meter_reading) ---------
 
 _NUMBER = re.compile(r"[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:[eE][+-]?\d+)?")
 _UNIT = re.compile(r"(?:°\s*)?[A-Za-zµμΩ%]+(?:\s*/\s*[A-Za-z]+)?")

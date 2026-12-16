@@ -63,7 +63,7 @@ UNCLEAR = (
     "alert."
 )
 STOPPED = "I couldn't check the visual alert. It has stopped."
-COMPILE_TIMEOUT_S = 30.0  # as upstream
+COMPILE_TIMEOUT_S = 30.0  # as the agent sample
 COMPILE_TIMED_OUT = "I couldn't set up the new alert in time. Please try again."
 KEY = "visual-alert"  # the task's key, and the source of what it says
 _DESC = f"{KEY}:description"
@@ -141,7 +141,7 @@ class VisualAlert(Component):
             sections.append(f"Recent exchanges, oldest first:\n{history}")
         if saved := await self._saved.view(p):
             sections.append(f"Saved context:\n{saved}")
-        # With reasoning (the profile's default), as upstream: without it
+        # With reasoning (the profile's default): without it
         # the omni model often answers "unclear" once history is present.
         reply = await self._llm.ask(
             None, "\n\n".join(sections), system=_prompt("alert_compile")

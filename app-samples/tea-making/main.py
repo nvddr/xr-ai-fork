@@ -44,9 +44,8 @@ def _parser() -> argparse.ArgumentParser:
             "audio, and data-channel traffic"
         ),
     )
-    # TODO: accept --hub-config and --health-port before this sample lands
-    # upstream, as simple-vlm/main.py does (every upstream sample takes both
-    # once NVIDIA/xr-ai#774 lands).
+    # TODO: accept --hub-config and --health-port, as simple-vlm/main.py does
+    # (every agent sample takes both since NVIDIA/xr-ai#774).
     return parser
 
 
