@@ -7,10 +7,10 @@
 
 One launcher for every sample in this group. It starts speaker ASR (:8102),
 Pocket TTS (:8105) and the Cosmos VLM (:8100), placed by
-`yaml/<gpu-profile>.yaml` (`dual_48G_ada`, `blackwell_96G`, `spark_128G`).
-Each service has the same settings as in the agent samples' `model-servers/`
-(these files match `agent-samples/simple-vlm-example`'s), so servers that
-another launcher started are reused.
+`yaml/<gpu-profile>.yaml` (`dual_48G_ada`, `blackwell_96G`, `spark_128G`):
+exactly the services this group's samples ask for. A server that is already
+running with the same settings is reused; stop servers another launcher
+started with other settings first.
 
 Refer to the
 [model-server workflow](https://nvidia.github.io/xr-ai/latest/guides/customizing-model-servers.html)

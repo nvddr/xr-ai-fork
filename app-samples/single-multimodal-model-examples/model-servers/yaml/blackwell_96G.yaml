@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # Model servers of the single-multimodal-model app samples on this GPU profile: speaker ASR, Pocket TTS and the
-# Cosmos VLM. Each service has the same settings as in the agent samples; ports, models and images come from each
-# service's own YAML under services/. Tune them together on the target GPU.
+# Cosmos VLM, the services this group's samples ask for. Ports, models and images come from each service's own YAML
+# under services/; this file places and sizes them. Tune them together on the target GPU.
 # With explicit KV bytes, utilization is startup admission, not a total-memory cap.
 speaker-stt:
   cuda_visible_devices: '0'

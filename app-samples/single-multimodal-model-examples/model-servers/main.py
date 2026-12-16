@@ -3,8 +3,8 @@
 
 """Launch the local model servers of the single-multimodal-model app samples.
 
-Speaker ASR, Pocket TTS and the Cosmos VLM, placed by ``yaml/<gpu-profile>.yaml`` beside this file; each service has
-the same settings as in the agent samples, so servers another launcher started are reused.
+Speaker ASR, Pocket TTS and the Cosmos VLM, placed by ``yaml/<gpu-profile>.yaml`` beside this file: exactly the
+services this group's samples ask for. A server that is already running with the same settings is reused.
 """
 
 from __future__ import annotations

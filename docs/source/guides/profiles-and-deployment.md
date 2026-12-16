@@ -55,8 +55,9 @@ reference.
 
 App samples are grouped by the model servers they need. A group folder, such as
 `app-samples/single-multimodal-model-examples/`, has one `model-servers/` launcher that starts the local servers
-its samples' profiles point at, before an app runs. Its `--gpu-profile` placement files hold only the group's services,
-with the same settings and ports as the agent samples, so {doc}`customizing-model-servers` applies unchanged. Samples
+its samples' profiles point at, before an app runs. Its `--gpu-profile` placement files hold exactly the group's services,
+placed and sized for that GPU; ports, models and images come from each service's own YAML under `services/`, so
+{doc}`customizing-model-servers` applies unchanged. Samples
 that are not grouped yet run their agent sample's model-server stack from their own `model-servers/` launcher.
 
 The optional servers include `nano` (a text model for `answer`), `magpie` (Magpie TTS for `speech_out`), `stt`
