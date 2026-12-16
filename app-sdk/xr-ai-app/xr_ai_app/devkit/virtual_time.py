@@ -235,7 +235,10 @@ class VirtualTimeLoop(asyncio.SelectorEventLoop):
     async def shutdown_default_executor(self, timeout: float | None = None) -> None:
         # Joins the executor's threads from a thread of its own, with a timeout on this clock: wait for real.
         with self.hold():
-            await super().shutdown_default_executor(timeout)
+            if timeout is None:  # Python 3.11's takes no timeout
+                await super().shutdown_default_executor()
+            else:
+                await super().shutdown_default_executor(timeout)
 
 
 def run_virtual(coro: Coroutine[Any, Any, T], *, latency: LatencyProfile | None = None) -> T:

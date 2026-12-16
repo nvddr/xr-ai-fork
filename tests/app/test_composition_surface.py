@@ -78,7 +78,9 @@ def test_connection_is_a_frozen_dataclass_of_two_strings() -> None:
 
 
 def test_enrollment_protocol_members_are_read_only() -> None:
-    assert set(enrollment.Enrollment.__protocol_attrs__) == {"admit", "keep_for_s"}
+    # Every member the protocol declares, defined or only annotated (``__protocol_attrs__`` is Python 3.12+).
+    declared = set(vars(enrollment.Enrollment)) | set(inspect.get_annotations(enrollment.Enrollment))
+    assert {n for n in declared if not n.startswith("_")} == {"admit", "keep_for_s"}
     assert all(isinstance(inspect.getattr_static(enrollment.Enrollment, n), property) for n in ("admit", "keep_for_s"))
 
     class Policy:
