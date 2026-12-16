@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-# Voice-gate (speech-input opt-in) configuration for simple-vlm-example.
+# Voice-gate (speech-input opt-in) configuration for the single-multimodal-model app samples.
 # Consumed by xr_ai_voicegate.VoiceGate inside the unified pipecat pipeline.
 #
 # Magic phrases are sentence-boundary opt-ins: an STT transcript must begin

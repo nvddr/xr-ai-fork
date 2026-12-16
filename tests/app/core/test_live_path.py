@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-"""The live path: speech in as the agent samples configure it, the on-demand picture, readiness, busy/idle.
+"""The live path: speech in as the group's files configure it, the on-demand picture, readiness, busy/idle.
 
 Each test runs without a hub process or a model server: the voice agent is built but never run, endpoints are stubs,
 and model clients are fakes with ``health``/``stream_images``.
@@ -18,7 +18,6 @@ from typing import Any
 
 import pytest
 import yaml
-from _sample_files import same_but_the_recordings_folder
 from PIL import Image
 from xr_ai_app import App, Hub, Participant, PerConnection, Turn
 from xr_ai_app._base import _bound, _ready
@@ -28,16 +27,15 @@ from xr_ai_app.testing import solid_frame
 from xr_ai_hub._types import ImageCaptureData
 
 REPO = Path(__file__).resolve().parents[3]
-AGENT_SAMPLE_YAML = REPO / "agent-samples" / "simple-vlm-example" / "yaml"
 GROUP = REPO / "app-samples" / "single-multimodal-model-examples"
 SAMPLE = GROUP / "simple-vlm"
 
 
-def _agent_sample_app(tmp_path: Path, app_yaml: str) -> Path:
-    """An app directory holding the simple-vlm-example agent sample's models.json and voice_gate.yaml, unchanged."""
+def _group_app(tmp_path: Path, app_yaml: str) -> Path:
+    """An app directory holding the group's models.json and voice_gate.yaml, unchanged."""
     (tmp_path / "yaml").mkdir()
-    for name in ("models.json", "voice_gate.yaml"):
-        shutil.copy(AGENT_SAMPLE_YAML / name, tmp_path / "yaml" / name)
+    shutil.copy(GROUP / "models.json", tmp_path / "yaml" / "models.json")
+    shutil.copy(GROUP / "yaml" / "voice_gate.yaml", tmp_path / "yaml" / "voice_gate.yaml")
     (tmp_path / "app.yaml").write_text(app_yaml)
     return tmp_path / "app.yaml"
 
@@ -48,15 +46,29 @@ async def _close(app: App, voice: Any) -> None:
     await app.stop()
 
 
-# --- speech in and out from the agent sample's files -----------------------------------------------------------------
+# --- speech in and out from the group's files ------------------------------------------------------------------------
 
 
-def test_the_group_carries_its_agent_samples_model_and_gate_files_unchanged() -> None:
-    assert (GROUP / "models.json").read_bytes() == (AGENT_SAMPLE_YAML / "models.json").read_bytes()
-    assert (GROUP / "yaml" / "voice_gate.yaml").read_bytes() == (AGENT_SAMPLE_YAML / "voice_gate.yaml").read_bytes()
-    capture = "media_capture.yaml"
-    folder = "xr-ai-app-single-multimodal-model-examples"
-    same_but_the_recordings_folder(GROUP / "yaml" / capture, AGENT_SAMPLE_YAML / capture, folder)
+def test_the_groups_shared_files_load_with_the_settings_its_samples_need(monkeypatch) -> None:
+    from device_io_hub._config_loader import load_config  # noqa: PLC0415
+    from device_io_hub.capture.config import load_capture_config  # noqa: PLC0415
+    from xr_ai_voicegate import load_voice_gate_config  # noqa: PLC0415
+
+    models = json.loads((GROUP / "models.json").read_text())["models"]
+    assert set(models) == {"vlm", "tts"}  # the roles simple-vlm binds and speaks with (its endpoints: the servers test)
+    assert all(entry["adapter"]["preset"] and entry["endpoint"]["base_url"] for entry in models.values())
+    gate = load_voice_gate_config(GROUP / "yaml" / "voice_gate.yaml")  # speaker ASR and mode: the next test
+    conversation = gate._conversation
+    assert conversation is not None  # the phrases the sample's README tells the user to say
+    assert (conversation.start_phrase, conversation.stop_phrase) == ("Start talking to me", "Stop talking to me")
+    for name in ("LIVEKIT_API_KEY", "LIVEKIT_API_SECRET", "DEVICE_IO_HUB_NO_WEB_CLIENT"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr("sys.argv", ["device_io_hub", "--config", str(GROUP / "yaml" / "device_io_hub.yaml")])
+    hub = load_config()  # as the hub reads it: the web client and the token server the samples are used through
+    assert hub.enable_web_server and hub.enable_token_server and hub.web_client_dir
+    capture = load_capture_config(GROUP / "yaml" / "media_capture.yaml")
+    folder = Path("~/.local/share/xr-ai/captures/xr-ai-app-single-multimodal-model-examples").expanduser()
+    assert Path(capture.out_dir) == folder  # the group's own recordings folder
 
 
 def test_the_group_launcher_runs_each_samples_app_with_its_own_project_and_the_shared_files() -> None:
@@ -86,8 +98,8 @@ def test_the_group_launcher_runs_each_samples_app_with_its_own_project_and_the_s
     assert (GROUP / "yaml" / hub_yaml["web_client_dir"]).resolve() == REPO / "client-samples" / "web"
 
 
-async def test_the_agent_samples_files_give_required_speaker_asr_and_the_tts_entry(tmp_path) -> None:
-    path = _agent_sample_app(
+async def test_the_groups_files_give_required_speaker_asr_and_the_tts_entry(tmp_path) -> None:
+    path = _group_app(
         tmp_path,
         "profile: yaml/models.json\n"
         "voice: {voice_gate_yaml: yaml/voice_gate.yaml, speech_out: tts, text_input: false}\n",
@@ -98,7 +110,7 @@ async def test_the_agent_samples_files_give_required_speaker_asr_and_the_tts_ent
     speaker = session.voice_gate._speaker
     assert (speaker.backend, speaker.base_url) == ("required", "http://127.0.0.1:8102")
     assert session.voice_gate._mode == "conversation"
-    assert session.stt is None  # speaker-only, as the agent sample's worker: no batch STT client
+    assert session.stt is None  # speaker-only: no batch STT client
     assert session.tts is app._closeables[-1]  # the app closes it
     assert voice.text_input is False  # voice.text_input in app.yaml reaches the voice agent
     assert set(app._probes) == {"tts"}  # speech out is waited for before ready
@@ -107,7 +119,7 @@ async def test_the_agent_samples_files_give_required_speaker_asr_and_the_tts_ent
 
 
 async def test_without_a_voice_component_speech_out_is_the_tts_entry(tmp_path) -> None:
-    path = _agent_sample_app(tmp_path, "profile: yaml/models.json\nvoice: {voice_gate_yaml: yaml/voice_gate.yaml}\n")
+    path = _group_app(tmp_path, "profile: yaml/models.json\nvoice: {voice_gate_yaml: yaml/voice_gate.yaml}\n")
     app = App.from_config(path, enrollment=PerConnection(admit=None))
     voice = build_voice_agent(app, app._load_profile())
     assert voice.text_input is True
@@ -137,7 +149,7 @@ async def test_a_speaker_speech_in_turns_speaker_asr_on_and_a_batch_one_leaves_t
     batch.mkdir()
     models["models"]["speech_in"] = {"adapter": {"preset": "parakeet_stt"}, "endpoint": {"base_url": "http://x:1"}}
     (batch / "models.json").write_text(json.dumps(models))
-    shutil.copy(AGENT_SAMPLE_YAML / "voice_gate.yaml", batch / "voice_gate.yaml")  # speaker required
+    shutil.copy(GROUP / "yaml" / "voice_gate.yaml", batch / "voice_gate.yaml")  # speaker required
     (batch / "app.yaml").write_text("{}")
     app = App.from_config(batch / "app.yaml", enrollment=PerConnection(admit=None))
     voice = build_voice_agent(app, app._load_profile())
@@ -148,8 +160,8 @@ async def test_a_speaker_speech_in_turns_speaker_asr_on_and_a_batch_one_leaves_t
 
 
 async def test_the_voice_gate_named_in_app_yaml_wins_over_the_one_beside_it(tmp_path) -> None:
-    path = _agent_sample_app(tmp_path, "profile: yaml/models.json\nvoice: {voice_gate_yaml: yaml/voice_gate.yaml}\n")
-    gate = (AGENT_SAMPLE_YAML / "voice_gate.yaml").read_text()
+    path = _group_app(tmp_path, "profile: yaml/models.json\nvoice: {voice_gate_yaml: yaml/voice_gate.yaml}\n")
+    gate = (GROUP / "yaml" / "voice_gate.yaml").read_text()
     (tmp_path / "voice_gate.yaml").write_text(gate.replace("backend: required", "backend: auto"))
     app = App.from_config(path, enrollment=PerConnection(admit=None))
     voice = build_voice_agent(app, app._load_profile())
@@ -158,7 +170,7 @@ async def test_the_voice_gate_named_in_app_yaml_wins_over_the_one_beside_it(tmp_
 
 
 def test_speech_roles_in_app_yaml_are_role_names(tmp_path) -> None:
-    path = _agent_sample_app(tmp_path, "profile: yaml/models.json\nvoice: {speech_out: 3}\n")
+    path = _group_app(tmp_path, "profile: yaml/models.json\nvoice: {speech_out: 3}\n")
     with pytest.raises(ValueError, match="voice.speech_out must be a role name"):
         App.from_config(path, enrollment=PerConnection(admit=None))
 

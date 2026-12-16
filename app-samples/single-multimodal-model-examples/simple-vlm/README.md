@@ -5,7 +5,7 @@
 
 # Simple VLM on the xr-ai-app core
 
-The [simple VLM example](../../../agent-samples/simple-vlm-example/README.md) agent sample
+The simple VLM example agent sample (`simple-vlm-example`)
 rebuilt on the `xr_ai_app` core alone (no kit): the smallest complete
 voice-and-vision application. A participant asks a spoken or typed question
 about the current camera view. The app uses the newest video frame when the
@@ -23,15 +23,13 @@ question is being answered, and asks for a picture when no frame is streamed.
 
 This folder holds only what is the sample's own. The model profile, the
 hub, voice-gate and session-recording files are its group's, shared by every
-sample in it (`../models.json`, `../yaml/`): the agent sample's files, copied
-unchanged except the recordings folder in `../yaml/media_capture.yaml`
-(`xr-ai-app-single-multimodal-model-examples`, so recordings do not mix with
-the agent sample's).
+sample in it (`../models.json`, `../yaml/`). Recordings go to the group's own
+folder, `xr-ai-app-single-multimodal-model-examples`.
 
 | File | Common changes |
 |---|---|
 | `app.yaml` | The model profile and voice-gate files, voice activity detection |
-| `prompts/system.txt` | The vision model's instructions (the agent sample's) |
+| `prompts/system.txt` | The vision model's instructions |
 | `../models.json` | Model endpoints; the app's roles are its entry names, `vlm` and `tts` |
 | `../yaml/voice_gate.yaml` | Conversation controls, optional wake phrases, listening chime, follow-up window, speaker ASR |
 | `../yaml/device_io_hub.yaml` | Room, ports, web client, and network behavior |

@@ -11,9 +11,9 @@ servers and one of each thing a stack needs:
 
 | Here | What it is |
 |---|---|
-| `models.json` | the shared model profile: roles `vlm` (Cosmos, :8100) and `tts` (Pocket TTS, :8105), the simple-vlm-example agent sample's |
+| `models.json` | the shared model profile: roles `vlm` (Cosmos, :8100) and `tts` (Pocket TTS, :8105) |
 | `model-servers/` | the one launcher for the group's model servers: speaker ASR (:8102), Pocket TTS and the VLM ([its README](model-servers/README.md)) |
-| `yaml/` | DeviceIOHub, voice-gate and session-recording settings, the simple-vlm-example agent sample's (recordings go to `~/.local/share/xr-ai/captures/xr-ai-app-single-multimodal-model-examples`) |
+| `yaml/` | DeviceIOHub, voice-gate and session-recording settings (recordings go to `~/.local/share/xr-ai/captures/xr-ai-app-single-multimodal-model-examples`) |
 | `launch.py`, `pyproject.toml` | the one launcher for DeviceIOHub plus any sample's app: `uv run single-multimodal-model-examples <sample>` |
 | `<sample>/` | the samples; each is its own uv project (`app.py`, `app.yaml`, `scenarios/`) |
 
