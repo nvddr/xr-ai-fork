@@ -6,7 +6,7 @@
 Nothing here starts a model or a device hub: the local device plays each
 scenario with the replies in its `<name>.fakes.yaml`.
 
-Run from this directory: uv --config-file ../../uv.toml run pytest
+Run from this directory: uv --config-file ../../../uv.toml run pytest
 """
 
 import importlib

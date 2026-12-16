@@ -17,7 +17,7 @@ STT, VLM, and TTS are reused from services started outside this sample. The
 sample launches its hub and app, plus optional session recording, and never
 starts or stops model servers.
 
-How to run (from app-samples/simple-vlm/):
+How to run (from app-samples/single-multimodal-model-examples/simple-vlm/):
     uv sync && uv run simple_vlm
 """
 
@@ -35,7 +35,7 @@ _BASE = Path(__file__).resolve().parent
 
 _CAPTURE_PROCESS = Process(
     "capture",
-    "../../services/device-io-hub",
+    "../../../services/device-io-hub",
     "device_io_capture",
     config="yaml/media_capture.yaml",
 )
@@ -80,7 +80,7 @@ def _build_processes(
     processes = [
         Process(
             "hub",
-            "../../services/device-io-hub",
+            "../../../services/device-io-hub",
             "device_io_hub",
             config=hub_config or "yaml/device_io_hub.yaml",
         ),

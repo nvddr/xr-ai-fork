@@ -1343,7 +1343,18 @@ refer to [Software bill of materials](docs/source/guides/sbom.md).
 - Commands:
   - `sdk_tour_model_servers` → `main:run`
 
-#### `xr-ai-app-sample-simple-vlm` — [`app-samples/simple-vlm/`](app-samples/simple-vlm/)
+#### `xr-ai-app-samples-single-multimodal-model-servers` — [`app-samples/single-multimodal-model-examples/model-servers/`](app-samples/single-multimodal-model-examples/model-servers/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `xr-ai-model-server-stack` → [`xr-ai-model-server-stack`](utils/xr-ai-model-server-stack/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `single_multimodal_model_servers` → `main:run`
+
+#### `xr-ai-app-sample-simple-vlm` — [`app-samples/single-multimodal-model-examples/simple-vlm/`](app-samples/single-multimodal-model-examples/simple-vlm/)
 
 - Python: `>=3.11,<3.15`
 - Build dependencies:
@@ -1356,17 +1367,6 @@ refer to [Software bill of materials](docs/source/guides/sbom.md).
 - Commands:
   - `simple_vlm` → `main:run`
   - `simple_vlm_app` → `app:main`
-
-#### `xr-ai-app-sample-simple-vlm-model-servers` — [`app-samples/simple-vlm/model-servers/`](app-samples/simple-vlm/model-servers/)
-
-- Python: `>=3.11,<3.15`
-- Build dependencies:
-  - `hatchling`
-- Runtime dependencies:
-  - `xr-ai-model-server-stack` → [`xr-ai-model-server-stack`](utils/xr-ai-model-server-stack/) (local, editable)
-- Optional dependency groups: none
-- Commands:
-  - `simple_vlm_model_servers` → `main:run`
 
 #### `xr-ai-app-sample-tea-making` — [`app-samples/tea-making/`](app-samples/tea-making/)
 

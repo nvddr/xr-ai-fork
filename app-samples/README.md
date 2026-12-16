@@ -3,36 +3,37 @@
   SPDX-License-Identifier: Apache-2.0
 -->
 
-# App SDK samples, grouped by the model servers they use
+# App SDK samples
 
-Apps on the `xr_ai_app` SDK (`../app-sdk/xr-ai-app`) and its kits. Each
-group below runs on one model stack and has its own model-server launcher
-and its own launcher for DeviceIOHub and the app; every sample runs on a
-headset or in the browser (the web client) with the real models, and without
-a device on scripted or real models (`scenarios/`).
-The core package README (`../app-sdk/xr-ai-app/README.md`) lists every
-public name of the core classes.
+Apps on the `xr_ai_app` core (`../app-sdk/xr-ai-app`); the samples that also
+use its kit (`xr_ai_kit`, `../app-sdk/xr-ai-kit`) say so below. Samples are
+grouped by the model servers they need: a group folder has one model-server
+launcher for all its samples, and each sample has its own launcher for
+DeviceIOHub and the app; every sample runs on a headset or in the browser (the web client)
+with the real models, and without a device on scripted or real models
+(`scenarios/`). The core package README (`../app-sdk/xr-ai-app/README.md`)
+lists every public name of the core classes.
 
-| Folder | Samples | Model stack (its `model-servers/`) | Run on DeviceIOHub |
+| Folder | Samples | Model servers (its `model-servers/`) | Run on DeviceIOHub |
 |---|---|---|---|
+| [`single-multimodal-model-examples/`](single-multimodal-model-examples/README.md) | `simple-vlm/`: the simple-vlm-example agent sample on the core alone | the group's: Cosmos, Pocket TTS, speaker ASR | `uv run simple_vlm` |
 | [`sdk-tour/`](sdk-tour/README.md) | 01-12: a numbered walk through the SDK, one small sample per piece (voice, vision, monitoring, routing, multi-party, delegation, LangChain, procedures, tracing, capture) | the conversation-example agent sample's: Cosmos, Nemotron-3 Nano Omni, Clef, Pocket TTS, speaker ASR | `uv run sdk-tour 01` ... `uv run sdk-tour 12` |
-| [`simple-vlm/`](simple-vlm/README.md) | the simple-vlm-example agent sample on the core and the kit's `Dialogue` | the simple-vlm-example agent sample's: Cosmos, Pocket TTS, speaker ASR | `uv run simple_vlm` |
 | [`conversation/`](conversation/README.md) | the conversation-example agent sample on the core and the kit | the conversation-example agent sample's | `uv run conversation` |
 | [`lab-instruments/`](lab-instruments/README.md) | the lab-instrument-monitoring agent sample on the core and the kit | the lab-instrument-monitoring agent sample's | `uv run lab_instruments` |
 | [`tea-making/`](tea-making/README.md) | tea-making guidance: a procedure that watches the camera (`xr_ai_kit.sop`) next to a conversation | Nemotron-3 Nano Omni, Clef, Pocket TTS, speaker ASR (the conversation-example agent sample's servers, without Cosmos) | `uv run tea_making` |
 
 Each folder's README has its run commands: first its model servers
 (`uv run --project model-servers <...>_model_servers`, which reuses servers
-already running), then its launcher, which starts DeviceIOHub and the app and
-prints the web client's URL. Every sample is its own uv project: its
-`pyproject.toml` names the packages of this repository (by path) and from
-PyPI that it needs. `ETHOS.md` here is how every sample should behave (NeMo
-Compass compares traces against it).
+already running), then the sample's launcher, which starts DeviceIOHub and
+the app and prints the web client's URL. Every sample is its own uv project: its `pyproject.toml` names the packages of this repository (by
+path) and from PyPI that it needs.
+`ETHOS.md` here is how every sample should behave (NeMo Compass compares traces against it).
+[`CONVENTIONS.md`](CONVENTIONS.md) lists the rules every sample follows.
 
 | Sample | Needs from this repo | Needs from PyPI (beyond what those bring) |
 |---|---|---|
+| simple-vlm | `xr-ai-app`, `xr-ai-launcher` and `xr-ai-logging` for its launcher | none (`pytest`, `pytest-asyncio` as dev tools). Its model servers are its group's `model-servers/`, a separate uv project |
 | `sdk-tour/` | see [its README](sdk-tour/README.md) | |
-| simple-vlm | `xr-ai-app`, `xr-ai-kit` (for `Dialogue`), `xr-ai-launcher` and `xr-ai-logging` for its launcher | none (`pytest`, `pytest-asyncio` as dev tools). Its `model-servers/` is its agent sample's launcher, a separate uv project |
 | conversation | `xr-ai-app`, `xr-ai-kit`, `xr-ai-launcher` and `xr-ai-logging` for its launcher | `pydantic` (`pytest`, `pytest-asyncio` as dev tools). Its `model-servers/` is its agent sample's launcher, a separate uv project |
 | lab-instruments | `xr-ai-app`, `xr-ai-kit`, `xr-ai-tools[marker-tracking]` (the QR/ArUco detector: OpenCV, zxing-cpp), `xr-ai-launcher` and `xr-ai-logging` for its launcher | `pydantic`, `pyyaml`, `Pillow` (`pytest`, `pytest-asyncio` as dev tools). Its `model-servers/` is its agent sample's launcher, a separate uv project |
 | tea-making | `xr-ai-app`, `xr-ai-kit`, `xr-ai-launcher` and `xr-ai-logging` for its launcher | `Pillow` (the test packets), `pydantic`, `pyyaml` (`pytest`, `pytest-asyncio` as dev tools). Its `model-servers/` runs the conversation-example agent sample's servers, a separate uv project |
@@ -50,36 +51,7 @@ repository root for the full graph.
 
 | Sample | Shape | What it shows |
 |---|---|---|
-| simple-vlm | the core, and the kit's `Dialogue` | the simple-vlm-example agent sample on `xr_ai_app`: `app.on_turn`, `p.frames.current()` (a streamed frame, or one picture asked for), `role.stream`, spoken through the kit's `Dialogue`; the agent sample's `yaml/` and `model-servers/`, a launcher (`uv run simple_vlm`) for DeviceIOHub and the app |
+| simple-vlm | one handler, the core only (no kit) | the simple-vlm-example agent sample on `xr_ai_app`: `app.on_turn`, `p.frames.current()` (a streamed frame, or one picture asked for), `role.stream` answered with `p.reply`; the agent sample's `yaml/`, the group's model servers, a launcher (`uv run simple_vlm`) for DeviceIOHub and the app |
 | conversation | the kit's showcase | the conversation-example agent sample on the core and the kit: `Router` (Clef) over `Conversation` (dialogue and notes as context), the current view (`p.frames.current()`, `role.stream`), a note-taking destination that holds focus (`RouterDestination` with `admit=` and `focused=`, `ContextLog`), a one-shot visual alert (`p.spawn`, `role.decide(frames=...)`, `p.say(urgent=)`), optional `Ack`; the agent sample's `yaml/`, prompts and `model-servers/`, a launcher (`uv run conversation`) |
 | lab-instruments | a deterministic detector, then a model; the kit's tool loop | the lab-instrument-monitoring agent sample on the core and the kit: `Conversation` with nine `@tool`s, QR/ArUco markers found with `xr_ai_tools.marker_tracking` on `p.frames.current()`, one `vlm.ask` on the marked frame, two monitors as `p.spawn` tasks (`p.say`), a `ContextLog` the conversation reads, JSONL records with `p.artifacts`; the agent sample's `yaml/`, prompts and `model-servers/`, a launcher (`uv run lab_instruments`) |
 | tea-making | a procedure next to a conversation | `SopRunner` (`xr_ai_kit.sop`) running `procedure.py`: a `ReadStep` (the package into a `Tea` schema), a `TransformStep` (the brewing settings it does not print), three `WatchStep`s (the omni model perceives, Clef decides; one reads a `Thermometer` schema and checks it in code), each with a `ReasoningEscalator` beside it, a `WaitStep`; the runner's controls as a router destination, its state as the `Conversation`'s context, its record in `p.artifacts`; a launcher (`uv run tea_making`) |
-
-## The rules every sample follows
-
-- **Roles, not models.** Code asks for a role (`perceive`, `decide`,
-  `answer_lightweight`, `answer_with_reasoning`); the group's `models.json`
-  (`sdk-tour/models.json` for 01-12, `yaml/models.json` in the others) says
-  which model fills it.
-- **Output is explicit.** Everything spoken names where it goes:
-  `p.reply(..., to=dialogue)` answers a turn, `p.say(..., to=dialogue)`
-  speaks on the assistant's own initiative (`dialogue`, the kit's `Dialogue`,
-  also keeps what was said, `dialogue.log`).
-- **Context is explicit.** A model sees exactly the channels listed in its
-  `context=[...]`. Channels are `ContextLog` (append; the oldest dropped when
-  full, or summarized by a model role with the kit's `SummarizingLog`)
-  or `ContextValue` (replaced); each names its scope: `app`, `participant`,
-  `session`.
-- **State has a lifetime.** `app.state`, `p.state` (the participant),
-  `p.session.state` (the connection), `turn.state` (one turn).
-- **Background work is named.** `p.spawn(coro, key=...)` outlives the turn;
-  `p.cancel(key)` stops it; it is cleaned up when the participant leaves.
-- **Routing is optional, and always visible.** One handler:
-  `app.on_turn(fn)`. Several: `app.on_turn(routing.handle)` for a
-  `routing = app.add(Router(...))`, or `decide.decide(...)` in your own
-  handler (05). Every app says in one line where its turns go.
-- **Long work goes behind the front end.** `Delegate` runs it as a job and
-  turns its updates into context and speech; the back end never speaks.
-- **Everything is traced** with ids that tie each event to its cause.
-- **Frameworks plug in at the edges.** LangChain/LangGraph through the
-  optional `xr_ai_kit.langchain` adapters; the core never imports them.

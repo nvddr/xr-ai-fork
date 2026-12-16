@@ -5,7 +5,7 @@
 
   uv run sdk-tour 01-hello-voice      (or just: uv run sdk-tour 01)
 
-The same stack as `../simple-vlm/main.py`, for every sample in this folder:
+The same stack as `../single-multimodal-model-examples/simple-vlm/main.py`, for every sample in this folder:
 they share one model stack (`models.json`, started by `model-servers/`) and
 one set of hub, voice-gate and session-recording files (`yaml/`, the
 conversation-example agent sample's). The app process is the sample's own uv project,

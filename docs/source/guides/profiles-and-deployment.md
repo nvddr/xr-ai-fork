@@ -53,9 +53,11 @@ reference.
 
 ## Model servers
 
-Each app sample has a `model-servers/` launcher that starts the local servers its profile points at, before the
-app runs. It reuses the model-server stack of the agent sample it is built from, with the same ports and the same
-`--gpu-profile` placement files, so {doc}`customizing-model-servers` applies unchanged.
+App samples are grouped by the model servers they need. A group folder, such as
+`app-samples/single-multimodal-model-examples/`, has one `model-servers/` launcher that starts the local servers
+its samples' profiles point at, before an app runs. Its `--gpu-profile` placement files hold only the group's services,
+with the same settings and ports as the agent samples, so {doc}`customizing-model-servers` applies unchanged. Samples
+that are not grouped yet run their agent sample's model-server stack from their own `model-servers/` launcher.
 
 The optional servers include `nano` (a text model for `answer`), `magpie` (Magpie TTS for `speech_out`), `stt`
 (batch speech to text for `speech_in`) and `ocr`, a container whose image is built once (refer to

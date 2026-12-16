@@ -1,11 +1,12 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Launch the local model servers required by the simple-vlm sample.
+"""Launch the local model servers of the single-multimodal-model app samples.
 
-They are exactly the simple-vlm-example agent sample's stack: the same services, GPU
-profiles and stack name, so either launcher reuses or stops the same servers.
+Speaker ASR, Pocket TTS and the Cosmos VLM, placed by ``yaml/<gpu-profile>.yaml`` beside this file; each service has
+the same settings as in the agent samples, so servers another launcher started are reused.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -13,21 +14,20 @@ from pathlib import Path
 
 from xr_ai_model_server_stack import run_model_stack
 
-_BASE = (
-    Path(__file__).resolve().parents[3]
-    / "agent-samples" / "simple-vlm-example" / "model-servers"
-)
-_SERVICES = ('speaker-stt', 'tts', 'vlm')
+_BASE = Path(__file__).resolve().parent
+_SERVICES = ("speaker-stt", "tts", "vlm")
 
 
 def run() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--stop", action="store_true",
-        help="Stop this sample's configured model servers and exit.",
+        "--stop",
+        action="store_true",
+        help="Stop this group's configured model servers and exit.",
     )
     parser.add_argument(
-        "--gpu-profile", metavar="NAME",
+        "--gpu-profile",
+        metavar="NAME",
         help="Select a startup hardware profile; with --stop, apply its port overrides without GPU detection.",
     )
     args = parser.parse_args()

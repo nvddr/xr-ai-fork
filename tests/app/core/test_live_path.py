@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from _sample_files import same_but_the_recordings_folder
 from PIL import Image
 from xr_ai_app import App, Hub, Participant, PerConnection, Turn
 from xr_ai_app._base import _bound, _ready
@@ -27,7 +28,7 @@ from xr_ai_hub._types import ImageCaptureData
 
 REPO = Path(__file__).resolve().parents[3]
 AGENT_SAMPLE_YAML = REPO / "agent-samples" / "simple-vlm-example" / "yaml"
-SAMPLE = REPO / "app-samples" / "simple-vlm"
+SAMPLE = REPO / "app-samples" / "single-multimodal-model-examples" / "simple-vlm"
 
 
 def _agent_sample_app(tmp_path: Path, app_yaml: str) -> Path:
@@ -45,15 +46,6 @@ async def _close(app: App, voice: Any) -> None:
     await app.stop()
 
 
-def _same_but_the_recordings_folder(copy: Path, original: Path, folder: str) -> None:
-    """``copy`` is the agent sample's ``media_capture.yaml`` with one line changed: its own recordings folder."""
-    text = original.read_text()
-    old = next(line for line in text.splitlines() if line.startswith("out_dir: "))
-    assert text.count(old) == 1
-    assert copy.read_text() == text.replace(old, f"out_dir: ~/.local/share/xr-ai/captures/{folder}")
-    assert copy.read_text() != text
-
-
 # --- speech in and out from the agent sample's files -----------------------------------------------------------------
 
 
@@ -61,72 +53,7 @@ def test_the_sample_carries_its_agent_samples_model_and_gate_files_unchanged() -
     for name in ("models.json", "voice_gate.yaml"):
         assert (SAMPLE / "yaml" / name).read_bytes() == (AGENT_SAMPLE_YAML / name).read_bytes()
     capture = "media_capture.yaml"
-    _same_but_the_recordings_folder(SAMPLE / "yaml" / capture, AGENT_SAMPLE_YAML / capture, "xr-ai-app-simple-vlm")
-
-
-def test_the_conversation_sample_carries_its_agent_samples_files_and_prompts_unchanged() -> None:
-    agent_sample = REPO / "agent-samples" / "conversation-example"
-    sample = REPO / "app-samples" / "conversation"
-    for name in ("models.json", "voice_gate.yaml"):
-        assert (sample / "yaml" / name).read_bytes() == (agent_sample / "yaml" / name).read_bytes()
-    capture = "yaml/media_capture.yaml"
-    _same_but_the_recordings_folder(sample / capture, agent_sample / capture, "xr-ai-app-conversation")
-    prompts = sorted((sample / "prompts").glob("*.txt"))
-    assert len(prompts) == 7
-    for prompt in prompts:
-        original = agent_sample / "worker" / "conversation_example_worker" / "prompts" / prompt.name
-        assert prompt.read_bytes() == original.read_bytes()
-
-
-def test_the_lab_instruments_sample_carries_its_agent_samples_files_and_prompts_unchanged() -> None:
-    agent_sample = REPO / "agent-samples" / "lab-instrument-monitoring"
-    sample = REPO / "app-samples" / "lab-instruments"
-    for name in ("models.json", "voice_gate.yaml", "device_map.yaml"):
-        assert (sample / "yaml" / name).read_bytes() == (agent_sample / "yaml" / name).read_bytes()
-    capture = "yaml/media_capture.yaml"
-    _same_but_the_recordings_folder(sample / capture, agent_sample / capture, "xr-ai-app-lab-instruments")
-    prompts = sorted((sample / "prompts").glob("*.txt"))
-    assert len(prompts) == 4
-    for prompt in prompts:
-        original = agent_sample / "worker" / "lab_instrument_monitoring_worker" / "prompts" / prompt.name
-        assert prompt.read_bytes() == original.read_bytes()
-
-
-TOUR = REPO / "app-samples" / "sdk-tour"
-
-
-def test_the_sdk_tour_group_carries_the_conversation_agent_samples_hub_and_voice_files() -> None:
-    agent_sample = REPO / "agent-samples" / "conversation-example" / "yaml"
-    assert (TOUR / "yaml" / "voice_gate.yaml").read_bytes() == (agent_sample / "voice_gate.yaml").read_bytes()
-    capture = "media_capture.yaml"
-    _same_but_the_recordings_folder(TOUR / "yaml" / capture, agent_sample / capture, "xr-ai-app-sdk-tour")
-    hub = (TOUR / "yaml" / "device_io_hub.yaml").read_text()
-    assert hub == (agent_sample / "device_io_hub.yaml").read_text()  # the same depth as the agent sample's
-    assert (TOUR / "yaml" / "../../../client-samples/web").resolve() == REPO / "client-samples" / "web"
-
-
-def test_the_sdk_tour_launcher_runs_each_samples_app_with_its_own_project_and_the_shared_gate() -> None:
-    import importlib.util  # noqa: PLC0415
-    import tomllib  # noqa: PLC0415
-
-    spec = importlib.util.spec_from_file_location("sdk_tour_launch", TOUR / "launch.py")
-    assert spec is not None and spec.loader is not None
-    launch = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(launch)
-    assert len(launch.SAMPLES) == 12
-    assert launch.sample_dir("07") == launch.sample_dir("07-delegate-a2a/") == "07-delegate-a2a"
-    assert launch.sample_dir("99") is None
-    for sample in launch.SAMPLES:
-        stack = launch.processes(sample)
-        assert [p.name for p in stack][0] == "hub" and stack[-1].name == "app"
-        app = stack[-1]
-        scripts = tomllib.loads((TOUR / sample / "pyproject.toml").read_text())["project"]["scripts"]
-        assert scripts == {app.command: "app:app.run"}  # the launcher's name for it, run by the sample's own uv
-        assert (app.project, app.config) == (sample, f"{sample}/app.yaml")
-        config = (TOUR / sample / "app.yaml").read_text()
-        assert "profile: ../models.json" in config and "voice_gate_yaml: ../yaml/voice_gate.yaml" in config
-    assert [p.name for p in launch.processes("07-delegate-a2a")] == ["hub", "research_agent", "app"]
-    assert [p.name for p in launch.processes("01-hello-voice", capture=True)] == ["hub", "capture", "app"]
+    same_but_the_recordings_folder(SAMPLE / "yaml" / capture, AGENT_SAMPLE_YAML / capture, "xr-ai-app-simple-vlm")
 
 
 async def test_the_agent_samples_files_give_required_speaker_asr_and_the_tts_entry(tmp_path) -> None:
@@ -159,11 +86,20 @@ async def test_without_a_voice_component_speech_out_is_the_tts_entry(tmp_path) -
 
 
 async def test_a_speaker_speech_in_turns_speaker_asr_on_and_a_batch_one_leaves_the_file_in_force(tmp_path) -> None:
-    models = json.loads((REPO / "app-samples" / "sdk-tour" / "models.json").read_text())
+    models = {
+        "models": {
+            "speech_in": {
+                "category": "stt",
+                "adapter": {"kind": "openai_compat", "capabilities": {"speaker_stream": True}},
+                "endpoint": {"base_url": "http://127.0.0.1:8102"},
+            },
+            "speech_out": {"adapter": {"preset": "pocket_tts"}, "endpoint": {"base_url": "http://localhost:8105"}},
+        }
+    }  # the speech roles of the app samples' shared profiles
     (tmp_path / "models.json").write_text(json.dumps(models))
     (tmp_path / "app.yaml").write_text("{}")
     app = App.from_config(tmp_path / "app.yaml", enrollment=PerConnection(admit=None))
-    voice = build_voice_agent(app, app._load_profile())  # the shared profile: speaker-stt on :8102
+    voice = build_voice_agent(app, app._load_profile())  # speaker-stt on :8102
     assert voice._session.voice_gate._speaker.base_url == "http://127.0.0.1:8102"
     await _close(app, voice)
 

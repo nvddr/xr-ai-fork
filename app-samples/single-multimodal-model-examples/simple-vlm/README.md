@@ -5,7 +5,7 @@
 
 # Simple VLM on the xr-ai-app core
 
-The [simple VLM example](../../agent-samples/simple-vlm-example/README.md) agent sample
+The [simple VLM example](../../../agent-samples/simple-vlm-example/README.md) agent sample
 rebuilt on the `xr_ai_app` core alone (no kit): the smallest complete
 voice-and-vision application. A participant asks a spoken or typed question
 about the current camera view. The app uses the newest video frame when the
@@ -36,16 +36,19 @@ recordings do not mix with the agent sample's).
 
 ## Run
 
-Run all commands from `app-samples/simple-vlm/`. Start the sample's
-local models first (the same stack as the simple-vlm-example agent sample; servers
-that already run are reused):
+Start the group's local models first, from the group folder
+(`app-samples/single-multimodal-model-examples/`; the
+[group's model servers](../model-servers/README.md), shared by every sample
+in it; servers that already run are reused):
 
 ```bash
-uv run --project model-servers simple_vlm_model_servers
+cd ..
+uv run --project model-servers single_multimodal_model_servers
+cd simple-vlm
 ```
 
 Wait for the launcher to report that all processes are ready and return. Then
-start the sample:
+start the sample from this folder (`app-samples/single-multimodal-model-examples/simple-vlm/`):
 
 ```bash
 uv sync
@@ -55,8 +58,8 @@ uv run simple_vlm
 Session recording is off; `uv run simple_vlm --session-recording` turns
 it on (recordings go to
 `~/.local/share/xr-ai/captures/xr-ai-app-simple-vlm`).
-The local models keep running after the sample stops; stop them with
-`uv run --project model-servers simple_vlm_model_servers --stop`.
+The local models keep running after the sample stops; stop them from the
+group folder with `uv run --project model-servers single_multimodal_model_servers --stop`.
 
 The launcher starts DeviceIOHub and the app (`simple_vlm_app`). Open the
 authenticated web-client URL that DeviceIOHub prints, allow the microphone and
@@ -79,8 +82,8 @@ no video: each question then takes one picture. Stop with Ctrl+C.
 | `on_demand.yaml` | no stream: the app asks for a picture and answers from it |
 
 ```bash
-uv --config-file ../../uv.toml run xr-ai-dev run app.py scenarios/ --out runs/
-uv --config-file ../../uv.toml run pytest
-uv --config-file ../../uv.toml run xr-ai-dev run app.py scenarios/ \
+uv --config-file ../../../uv.toml run xr-ai-dev run app.py scenarios/ --out runs/
+uv --config-file ../../../uv.toml run pytest
+uv --config-file ../../../uv.toml run xr-ai-dev run app.py scenarios/ \
     --real-models --out runs/real/      # the model servers must be running
 ```
