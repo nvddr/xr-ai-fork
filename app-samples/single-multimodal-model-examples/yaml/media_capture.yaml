@@ -2,5 +2,5 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # Other session recording settings use the shared defaults. Add fields here to override them.
-out_dir: ~/.local/share/xr-ai/captures/xr-ai-app-simple-vlm
+out_dir: ~/.local/share/xr-ai/captures/xr-ai-app-single-multimodal-model-examples
 profile: demo

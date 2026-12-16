@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 from _sample_files import same_but_the_recordings_folder
 from PIL import Image
 from xr_ai_app import App, Hub, Participant, PerConnection, Turn
@@ -28,7 +29,8 @@ from xr_ai_hub._types import ImageCaptureData
 
 REPO = Path(__file__).resolve().parents[3]
 AGENT_SAMPLE_YAML = REPO / "agent-samples" / "simple-vlm-example" / "yaml"
-SAMPLE = REPO / "app-samples" / "single-multimodal-model-examples" / "simple-vlm"
+GROUP = REPO / "app-samples" / "single-multimodal-model-examples"
+SAMPLE = GROUP / "simple-vlm"
 
 
 def _agent_sample_app(tmp_path: Path, app_yaml: str) -> Path:
@@ -49,11 +51,39 @@ async def _close(app: App, voice: Any) -> None:
 # --- speech in and out from the agent sample's files -----------------------------------------------------------------
 
 
-def test_the_sample_carries_its_agent_samples_model_and_gate_files_unchanged() -> None:
-    for name in ("models.json", "voice_gate.yaml"):
-        assert (SAMPLE / "yaml" / name).read_bytes() == (AGENT_SAMPLE_YAML / name).read_bytes()
+def test_the_group_carries_its_agent_samples_model_and_gate_files_unchanged() -> None:
+    assert (GROUP / "models.json").read_bytes() == (AGENT_SAMPLE_YAML / "models.json").read_bytes()
+    assert (GROUP / "yaml" / "voice_gate.yaml").read_bytes() == (AGENT_SAMPLE_YAML / "voice_gate.yaml").read_bytes()
     capture = "media_capture.yaml"
-    same_but_the_recordings_folder(SAMPLE / "yaml" / capture, AGENT_SAMPLE_YAML / capture, "xr-ai-app-simple-vlm")
+    folder = "xr-ai-app-single-multimodal-model-examples"
+    same_but_the_recordings_folder(GROUP / "yaml" / capture, AGENT_SAMPLE_YAML / capture, folder)
+
+
+def test_the_group_launcher_runs_each_samples_app_with_its_own_project_and_the_shared_files() -> None:
+    import importlib.util  # noqa: PLC0415
+    import tomllib  # noqa: PLC0415
+
+    spec = importlib.util.spec_from_file_location("single_multimodal_model_examples_launch", GROUP / "launch.py")
+    assert spec is not None and spec.loader is not None
+    launch = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(launch)
+    assert launch.SAMPLES == ["simple-vlm"]
+    for sample in launch.SAMPLES:
+        stack = launch.processes(sample)
+        assert [p.name for p in stack] == ["hub", "app"]
+        hub, app = stack
+        assert (hub.project, hub.config) == ("../../services/device-io-hub", "yaml/device_io_hub.yaml")
+        assert (GROUP / hub.project / "pyproject.toml").is_file() and (GROUP / hub.config).is_file()
+        scripts = tomllib.loads((GROUP / sample / "pyproject.toml").read_text())["project"]["scripts"]
+        assert scripts == {app.command: "app:main"}  # the launcher's name for it, run by the sample's own uv
+        assert (app.project, app.config) == (sample, f"{sample}/app.yaml")
+        config = (GROUP / sample / "app.yaml").read_text()
+        assert "profile: ../models.json" in config and "voice_gate_yaml: ../yaml/voice_gate.yaml" in config
+        assert not (GROUP / sample / "main.py").exists() and not (GROUP / sample / "yaml").exists()
+    assert [p.name for p in launch.processes("simple-vlm", capture=True)] == ["hub", "capture", "app"]
+    assert (GROUP / "yaml" / "media_capture.yaml").is_file()
+    hub_yaml = yaml.safe_load((GROUP / "yaml" / "device_io_hub.yaml").read_text())
+    assert (GROUP / "yaml" / hub_yaml["web_client_dir"]).resolve() == REPO / "client-samples" / "web"
 
 
 async def test_the_agent_samples_files_give_required_speaker_asr_and_the_tts_entry(tmp_path) -> None:

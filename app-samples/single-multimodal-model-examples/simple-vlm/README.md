@@ -21,49 +21,45 @@ question is being answered, and asks for a picture when no frame is streamed.
 
 ## Configure
 
-`yaml/` holds the agent sample's files, copied unchanged except the
-recordings folder in `yaml/media_capture.yaml` (`xr-ai-app-simple-vlm`, so
-recordings do not mix with the agent sample's).
+This folder holds only what is the sample's own. The model profile, the
+hub, voice-gate and session-recording files are its group's, shared by every
+sample in it (`../models.json`, `../yaml/`): the agent sample's files, copied
+unchanged except the recordings folder in `../yaml/media_capture.yaml`
+(`xr-ai-app-single-multimodal-model-examples`, so recordings do not mix with
+the agent sample's).
 
 | File | Common changes |
 |---|---|
 | `app.yaml` | The model profile and voice-gate files, voice activity detection |
-| `yaml/voice_gate.yaml` | Conversation controls, optional wake phrases, listening chime, follow-up window, speaker ASR |
-| `yaml/models.json` | Model endpoints; the app's roles are its entry names, `vlm` and `tts` |
-| `yaml/device_io_hub.yaml` | Room, ports, web client, and network behavior |
-| `yaml/media_capture.yaml` | Opt-in session recording |
 | `prompts/system.txt` | The vision model's instructions (the agent sample's) |
+| `../models.json` | Model endpoints; the app's roles are its entry names, `vlm` and `tts` |
+| `../yaml/voice_gate.yaml` | Conversation controls, optional wake phrases, listening chime, follow-up window, speaker ASR |
+| `../yaml/device_io_hub.yaml` | Room, ports, web client, and network behavior |
+| `../yaml/media_capture.yaml` | Opt-in session recording |
 
 ## Run
 
-Start the group's local models first, from the group folder
-(`app-samples/single-multimodal-model-examples/`; the
-[group's model servers](../model-servers/README.md), shared by every sample
-in it; servers that already run are reused):
+From the group folder (`app-samples/single-multimodal-model-examples/`),
+start the [group's model servers](../model-servers/README.md), shared by
+every sample in it, then the sample:
 
 ```bash
 cd ..
 uv run --project model-servers single_multimodal_model_servers
-cd simple-vlm
+uv run single-multimodal-model-examples simple-vlm
 ```
 
-Wait for the launcher to report that all processes are ready and return. Then
-start the sample from this folder (`app-samples/single-multimodal-model-examples/simple-vlm/`):
-
-```bash
-uv sync
-uv run simple_vlm
-```
-
-Session recording is off; `uv run simple_vlm --session-recording` turns
-it on (recordings go to
-`~/.local/share/xr-ai/captures/xr-ai-app-simple-vlm`).
+The first command returns once every server is ready (servers that already
+run with the same settings are reused). The second starts DeviceIOHub and
+this sample's app (`simple_vlm_app`, from this folder's uv project).
+Session recording is off; add `--session-recording` to turn it on
+(recordings go to
+`~/.local/share/xr-ai/captures/xr-ai-app-single-multimodal-model-examples`).
 The local models keep running after the sample stops; stop them from the
 group folder with `uv run --project model-servers single_multimodal_model_servers --stop`.
 
-The launcher starts DeviceIOHub and the app (`simple_vlm_app`). Open the
-authenticated web-client URL that DeviceIOHub prints, allow the microphone and
-camera, and connect. After the agent reports ready, say "Start talking to
+Open the authenticated web-client URL that DeviceIOHub prints, allow the
+microphone and camera, and connect. After the agent reports ready, say "Start talking to
 me", then ask questions without a wake phrase; say "Stop talking to me" to
 close the conversation. Typed questions work without
 opening a conversation. Choose "On-demand images" in the web client to stream

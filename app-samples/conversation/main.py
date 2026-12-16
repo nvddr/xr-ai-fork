@@ -44,7 +44,7 @@ def _parser() -> argparse.ArgumentParser:
             "audio, and data-channel traffic"
         ),
     )
-    # TODO: accept --hub-config and --health-port, as single-multimodal-model-examples/simple-vlm/main.py does
+    # TODO: accept --hub-config and --health-port, as single-multimodal-model-examples/launch.py does
     # (every agent sample takes both since NVIDIA/xr-ai#774).
     return parser
 

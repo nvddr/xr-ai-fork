@@ -7,7 +7,8 @@
 
 - **Roles, not models.** Code asks for a role (`perceive`, `decide`,
   `answer_lightweight`, `answer_with_reasoning`); the group's `models.json`
-  (`sdk-tour/models.json` for 01-12, `yaml/models.json` in the others) says
+  (`sdk-tour/models.json` for 01-12, `single-multimodal-model-examples/models.json`
+  for its samples, `yaml/models.json` in the others) says
   which model fills it.
 - **Output is explicit.** Everything spoken names where it goes:
   `p.reply(..., to=dialogue)` answers a turn, `p.say(..., to=dialogue)`

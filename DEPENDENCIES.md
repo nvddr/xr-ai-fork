@@ -1343,6 +1343,18 @@ refer to [Software bill of materials](docs/source/guides/sbom.md).
 - Commands:
   - `sdk_tour_model_servers` → `main:run`
 
+#### `xr-ai-app-samples-single-multimodal-model-examples` — [`app-samples/single-multimodal-model-examples/`](app-samples/single-multimodal-model-examples/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `xr-ai-launcher` → [`xr-ai-launcher`](utils/xr-ai-launcher/) (local, editable)
+  - `xr-ai-logging` → [`xr-ai-logging`](utils/xr-ai-logging/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `single-multimodal-model-examples` → `launch:main`
+
 #### `xr-ai-app-samples-single-multimodal-model-servers` — [`app-samples/single-multimodal-model-examples/model-servers/`](app-samples/single-multimodal-model-examples/model-servers/)
 
 - Python: `>=3.11,<3.15`
@@ -1360,12 +1372,9 @@ refer to [Software bill of materials](docs/source/guides/sbom.md).
 - Build dependencies:
   - `hatchling`
 - Runtime dependencies:
-  - `xr-ai-launcher` → [`xr-ai-launcher`](utils/xr-ai-launcher/) (local, editable)
-  - `xr-ai-logging` → [`xr-ai-logging`](utils/xr-ai-logging/) (local, editable)
   - `xr-ai-app` → [`xr-ai-app`](app-sdk/xr-ai-app/) (local, editable)
 - Optional dependency groups: none
 - Commands:
-  - `simple_vlm` → `main:run`
   - `simple_vlm_app` → `app:main`
 
 #### `xr-ai-app-sample-tea-making` — [`app-samples/tea-making/`](app-samples/tea-making/)
