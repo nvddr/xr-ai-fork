@@ -94,7 +94,7 @@ uv --config-file ../../../uv.toml run xr-ai-dev run app.py scenarios/ --real-mod
 
 `xr-ai-dev` comes with `xr-ai-app`, so every sample has it: `run` plays a
 scenario, `serve` exposes the app on a local HTTP endpoint (see
-`skills/test-with-local-device/SKILL.md`). Scripted models (`--fakes`) need no
+`xr_ai_app/devkit/server.py`). Scripted models (`--fakes`) need no
 GPU. `--media-dir` is searched first for each media file a scenario names
 (same file name), so your recordings replace the placeholders without editing
 the scenario. Each run writes `runs/<scenario>/transcript.md` (who said what,
@@ -142,7 +142,7 @@ uv --config-file ../../../../uv.toml run research_agent   # A2A agent on :8830
 | 12 | `demo.yaml` | capture: frames, captions and narration into an evidence packet | frames of a short task (a folder, `media/demo/`) |
 
 One piece of a sample alone on a window of a recording is `xr-ai-dev
-exercise` (see `skills/test-with-local-device/SKILL.md`). The tests that
+exercise` (see `xr_ai_app/devkit/exercise.py`). The tests that
 run every sample with scripted models are in `tests/app/surface/` (they use
 the `tests/` project, not the samples' own).
 

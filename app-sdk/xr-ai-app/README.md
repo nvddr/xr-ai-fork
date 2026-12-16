@@ -53,7 +53,7 @@ command. Run an app without a headset, from the app's directory:
 uv --config-file <repo>/uv.toml run xr-ai-dev run app.py scenario.yaml --fakes fakes.yaml --out runs/x/
 ```
 
-See `skills/test-with-local-device/SKILL.md` for the scenario format, the
-HTTP endpoint and the report. The samples are in `../../app-samples/`. Watching the camera over time (a
+The scenario format is documented in `xr_ai_app/devkit/scenario.py`, the local
+HTTP endpoint in `devkit/server.py` and the report in `devkit/runner.py`. The samples are in `../../app-samples/`. Watching the camera over time (a
 step that judges frames until enough agree) is in the kit's procedure library,
 `xr_ai_kit.sop`.
