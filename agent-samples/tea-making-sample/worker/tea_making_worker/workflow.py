@@ -16,7 +16,7 @@ import nemo_relay
 from loguru import logger
 from pydantic import BaseModel
 from xr_ai_interaction import ParticipantJoined, ParticipantLeft
-from xr_ai_models import ChatMessage, LLMService, ToolDef
+from xr_ai_models import ChatMessage, DecisionService, LLMService, ToolDef
 from xr_ai_runtime import (
     Agent,
     AgentRuntime,
@@ -40,6 +40,7 @@ from .events import (
     GuidanceRecord,
     ParticipantCleanupComplete,
 )
+from .observation_decisions import _sample_decision_questions
 from .spec import Step, Workflow
 from .workflow_state import (
     WorkflowSession,
@@ -92,6 +93,7 @@ class GuidanceAgent(Agent):
         current_frame: CurrentFrameTool,
         image_query: ImageQueryTool,
         rag: RAGTools,
+        decisions: DecisionService | None = None,
         vlm_timeout_s: float = 15.0,
     ) -> None:
         if vlm_timeout_s <= 0:
@@ -100,6 +102,8 @@ class GuidanceAgent(Agent):
         self.workflow = workflow
         self.store = WorkflowStore(workflow)
         self._llm = llm
+        self._decisions = decisions
+        self._decision_questions = _sample_decision_questions(workflow)
         self._current_frame = current_frame
         self._image_query = image_query
         self._rag = rag
@@ -407,6 +411,9 @@ class GuidanceAgent(Agent):
         state: dict[str, Any],
         revision: int,
     ) -> None:
+        if step.agent.mode == "clef":
+            await self._observe_decision(session, step, observation, revision)
+            return
         quick = self._named_tools(session, step.agent.tools)
         commit = self._observation_commit_tool(session, step, revision)
         tools = ToolSet(
@@ -502,21 +509,65 @@ class GuidanceAgent(Agent):
                     ",".join(called),
                 )
 
+    async def _observe_decision(
+        self,
+        session: WorkflowSession,
+        step: Step,
+        observation: Any,
+        revision: int,
+    ) -> tuple[str, WorkflowCommitResult]:
+        question = self._decision_questions.get(step.id)
+        if self._decisions is None or question is None:
+            raise RuntimeError(f"step {step.id!r} has no configured decision service")
+        choice = "unknown"
+        if isinstance(observation, str) and observation.strip():
+            verdict = await self._decisions.decide(
+                {"observation": observation},
+                {"completion": question},
+                timeout=self._vlm_timeout_s,
+            )
+            if asyncio.current_task().cancelling():
+                raise asyncio.CancelledError
+            choice = verdict.answers["completion"].choice
+            if choice not in question.criteria:
+                raise ValueError(f"unexpected decision choice for step {step.id!r}: {choice!r}")
+        request = (
+            CommitRequest(updates={
+                field: value for field, value in step.complete_when.items() if field in step.writes
+            })
+            if choice == "positive"
+            else CommitRequest(evidence="unknown" if choice == "unknown" else "rejected")
+        )
+        commit = self._observation_commit_tool(session, step, revision, requires_completion=choice == "positive")
+        result = await commit.execute(request)
+        async with session.lock:
+            if (
+                result.accepted
+                and session.step_id == step.id
+                and session.revision == result.revision
+            ):
+                self.store.record(session, "agent.observation_complete", choice)
+        return choice, result
+
     def _observation_commit_tool(
         self,
         session: WorkflowSession,
         step: Step,
         revision: int,
+        *,
+        requires_completion: bool = False,
     ) -> Tool:
         """Count model completion judgments before applying guarded state."""
 
-        if step.evidence is None:
+        if step.evidence is None and not requires_completion:
             return workflow_commit_tool(
                 self.store,
                 session,
                 expected_step_id=step.id,
                 expected_revision=revision,
             )
+
+        native_start_time = step.agent.mode == "clef" and "steeping_started_at_us" in step.writes
 
         async def commit(request: CommitRequest) -> WorkflowCommitResult:
             async with session.lock:
@@ -528,18 +579,30 @@ class GuidanceAgent(Agent):
                         revision=session.revision,
                     )
                 updates = dict(request.updates)
+                if native_start_time and "steeping_started_at_us" in updates:
+                    return WorkflowCommitResult(
+                        accepted=False,
+                        complete=False,
+                        message="the workflow supplies the steeping start time",
+                        revision=session.revision,
+                    )
+                if requires_completion and not step.is_complete({**session.state, **updates}):
+                    return WorkflowCommitResult(
+                        accepted=False,
+                        complete=False,
+                        message="completion prerequisites are not met",
+                        revision=session.revision,
+                    )
                 invalid = self.store._invalid_commit_patch(
                     session,
                     step,
                     updates,
+                    pending_fields=("steeping_started_at_us",) if native_start_time else (),
                 )
                 if invalid:
                     self.store.observe(session, None)
                 else:
-                    completion_proposed = self.store._completion_proposed(
-                        session,
-                        updates,
-                    )
+                    completion_proposed = step.is_complete({**session.state, **updates})
                     self.store.observe(
                         session,
                         "accepted"
@@ -550,6 +613,17 @@ class GuidanceAgent(Agent):
                             else "rejected"
                         ),
                     )
+                    if native_start_time and completion_proposed and not step.is_complete(session.state):
+                        if session.evidence_hits < step.evidence.consecutive:
+                            reason = f"completion evidence {session.evidence_hits}/{step.evidence.consecutive}"
+                            self.store.record(session, "step.commit_rejected", reason)
+                            return WorkflowCommitResult(
+                                accepted=False,
+                                complete=False,
+                                message=reason,
+                                revision=session.revision,
+                            )
+                        updates["steeping_started_at_us"] = _timestamp_us()
                 result = self.store.commit(session, updates, request.message)
             return WorkflowCommitResult(
                 accepted=result.accepted,
