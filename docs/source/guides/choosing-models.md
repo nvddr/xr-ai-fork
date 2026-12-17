@@ -21,13 +21,17 @@ categories of model that may fill them, and three common ways to place them. Use
 | `answer` | Conversational reply and tool loop | `llm` | `llm` |
 | `ack` | Short acknowledgment while the answer is produced | `llm` | `acknowledgment_llm` |
 | `embed` | Text embeddings for retrieval | `embedding` | `embedding` |
-| `speech_in` | Speech to text | `stt` | `stt` |
+| `speech_in` | Speech to text | `stt` (the `speaker_stt` preset for speaker ASR) | `speaker_stt` or `stt` |
 | `speech_out` | Text to speech | `tts` | `tts` |
 
 An application names only the roles it uses: a camera-question app might need `perceive`, `decide`, `speech_in`
 and `speech_out`, and a conversation adds `answer` and `ack`. Other role names are allowed for sample-specific jobs.
 A profile can fill several roles with one entry through its `roles` map. An entry whose category does not match
 the role fails when the profile loads, with the file and role name in the message.
+
+The profile also selects speech input: a `speech_in` entry with the `speaker_stt` preset (and the speaker ASR
+service's `base_url`) is speaker ASR, any other `stt` entry is batch speech to text. `voice_gate.yaml` only tunes
+voice behaviour and names no endpoint.
 
 <!-- docs-snippet: run group=roles cwd=yaml -->
 ```python

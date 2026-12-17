@@ -21,7 +21,7 @@ several roles may point at one endpoint.
 | `answer` | Conversational reply, tool loop | `llm` | `llm` |
 | `ack` | Short acknowledgment while the answer is produced | `llm` | `acknowledgment_llm` |
 | `embed` | Text embeddings for retrieval | `embedding` | `embedding` |
-| `speech_in` | Speech to text | `stt` | `stt` (and the speaker STT endpoint in `voice_gate.yaml`) |
+| `speech_in` | Speech to text | `stt` (a `speaker_stream` entry, such as the `speaker_stt` preset, is speaker ASR; any other is batch STT) | `speaker_stt` or `stt` |
 | `speech_out` | Text to speech | `tts` | `tts` |
 
 Other role names are allowed (the schema already accepts any name), for sample-specific roles such as
@@ -92,6 +92,8 @@ none found is an error that lists the candidates.
   methods: `ask`, `stream` and `decide` on it raise a `TypeError` that says so.
 - The direct (unwrapped) form of `models.json`, without the `models:` key, keeps loading for old
   callers, but `roles`, `profile` and `budgets` need the wrapped form.
-- The speaker STT endpoint that `voice_gate.yaml` holds today is read as a fallback for `speech_in`
-  with a deprecation warning; once a profile declares `speech_in`, the voice-gate key is ignored.
+- The profile alone selects speech input. The entry that fills `speech_in` is speaker ASR when its
+  adapter kind is `speaker_stream` (the `speaker_stt` preset, with the service's `base_url`), else batch
+  STT. Without a `speech_in` role, the voice agent reads the entry named `speaker_stt` or `stt`, and
+  exactly one of them must exist. `voice_gate.yaml` only tunes behaviour; it names no endpoint.
 - Existing `xr_ai_models` public names and `load_models_config` are unchanged.

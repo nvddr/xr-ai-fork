@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from xr_ai_models import ModelsConfig, make_tts
 
@@ -17,20 +17,28 @@ if TYPE_CHECKING:
 
     from .app import App
 
+_SPEAKER_STREAM = "speaker_stream"
+"""The ``xr_ai_models`` adapter kind of speaker ASR, which ``VoiceAgent.from_models`` reads as ``speaker_stt``."""
+_SPEECH_INPUT_NAMES = ("speaker_stt", "stt")
+
 
 def models_for_voice(profile: Profile, speech_in: str = "speech_in") -> ModelsConfig:
-    """Return the profile's models with the entry that fills ``speech_in`` also named ``stt``.
+    """Return the profile's models with the entry that fills ``speech_in`` under the name the voice package reads.
 
-    ``VoiceAgent.from_models`` looks the batch STT up by the entry name ``stt``, while
-    profiles fill ``speech_in`` through a ``roles`` map. The copy leaves the profile unchanged; with
-    no ``speech_in`` role the models pass through, so a plain ``stt`` entry still works.
+    ``VoiceAgent.from_models`` takes speech input from exactly one entry: ``speaker_stt`` (a ``speaker_stream``
+    entry, speaker ASR) or ``stt`` (batch STT). Profiles fill ``speech_in`` through a ``roles`` map or an entry of
+    that name, so the copy names that entry ``speaker_stt`` or ``stt`` by its adapter kind and drops the other name.
+    The profile itself is unchanged; with no ``speech_in`` role the models pass through, so a plain ``speaker_stt``
+    or ``stt`` entry still works.
     """
     try:
         entry = profile.resolve(speech_in)
     except KeyError:
         return profile.models
-    entries = dict(profile.models.entries)
-    entries["stt"] = entries[entry]
+    spec = profile.models.entries[entry]
+    name = "speaker_stt" if spec.adapter.kind == _SPEAKER_STREAM else "stt"
+    entries = {key: value for key, value in profile.models.entries.items() if key not in _SPEECH_INPUT_NAMES}
+    entries[name] = spec
     return ModelsConfig(entries)
 
 
@@ -39,12 +47,12 @@ def build_voice_agent(app: App, profile: Profile) -> VoiceAgent | None:
 
     Returns ``None`` when ``voice.enabled`` is false. Speech in and out are the roles ``app.yaml`` names
     (``voice.speech_in``, ``voice.speech_out``), else the profile's ``speech_in`` and ``speech_out`` roles, else its
-    entries named ``stt`` and ``tts`` (what the voice package itself reads, so an agent sample's ``models.json`` works
-    unchanged). The voice gate is ``voice.voice_gate_yaml``, else ``voice_gate.yaml`` beside ``app.yaml``. That
-    file decides whether speaker ASR is on; a ``speech_in`` entry that is the speaker service turns it on at its own
-    endpoint (any other ``speech_in`` leaves the file in force). The agent never installs signal handlers (R7.3);
-    ``App.stop`` ends it through ``request_stop``. ``app`` closes the TTS client, waits for it (and every bound role)
-    before reporting ready, and reports busy/idle through the transport's endpoint.
+    entries named ``speaker_stt`` or ``stt``, and ``tts`` (what the voice package itself reads, so an agent sample's
+    ``models.json`` works unchanged). A ``speaker_stream`` speech-in entry (the ``speaker_stt`` preset) selects
+    speaker ASR at its endpoint; any other selects batch STT. The voice gate is ``voice.voice_gate_yaml``, else
+    ``voice_gate.yaml`` beside ``app.yaml``; it only tunes behaviour. The agent never installs signal handlers
+    (R7.3); ``App.stop`` ends it through ``request_stop``. ``app`` closes the TTS client, waits for it (and every
+    bound role) before reporting ready, and reports busy/idle through the transport's endpoint.
     """
     from xr_ai_voice import HubVoiceTransport, VadConfig, VoiceAgent  # noqa: PLC0415
     from xr_ai_voicegate import load_voice_gate_config  # noqa: PLC0415
@@ -54,10 +62,8 @@ def build_voice_agent(app: App, profile: Profile) -> VoiceAgent | None:
         return None
     speech_in = config.voice.speech_in or "speech_in"
     speech_out = config.voice.speech_out or ("speech_out" if _has(profile, "speech_out") else "tts")
-    url = profile.speaker_asr_base_url(speech_in)
-    gate_kwargs: dict[str, Any] = {} if url is None else {"speaker_base_url": url, "speaker_enabled": True}
     gate_file = config.voice.voice_gate_yaml or config.config_dir / "voice_gate.yaml"
-    voice_gate = load_voice_gate_config(gate_file, **gate_kwargs)
+    voice_gate = load_voice_gate_config(gate_file)
     entry = profile.resolve(speech_out)
     tts = make_tts(profile.models, entry)
     app._closeables.append(tts)

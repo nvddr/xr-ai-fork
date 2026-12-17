@@ -49,17 +49,13 @@ def _samples(group: Path) -> list[Path]:
 
 
 def _ports_asked(sample: Path) -> set[int]:
-    """The local ports a sample's config sends requests to: its models' endpoints and its speaker ASR."""
+    """The local ports a sample's config sends requests to: its models' endpoints, speaker ASR among them."""
     config = _body(sample / "app.yaml")
     urls = [
         entry["endpoint"]["base_url"]
         for entry in json.loads((sample / config["profile"]).read_text())["models"].values()
         if "base_url" in entry.get("endpoint", {})
     ]
-    gate_file = config.get("voice", {}).get("voice_gate_yaml")
-    speaker = _body(sample / gate_file).get("speaker", {}) if gate_file else {}
-    if speaker.get("enabled") and speaker.get("base_url"):
-        urls.append(speaker["base_url"])
     return {urlsplit(url).port for url in urls if urlsplit(url).hostname in LOCAL_HOSTS}
 
 

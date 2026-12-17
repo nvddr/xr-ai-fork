@@ -362,13 +362,19 @@ def test_real_clients_are_built_from_the_profile_without_connecting(tmp_path) ->
     assert isinstance(app._pool(app._load_profile()).client("llm"), OpenAICompatLLM)
 
 
-def test_speech_in_is_exposed_to_the_voice_agent_as_the_stt_entry(tmp_path) -> None:
+def test_speech_in_is_exposed_to_the_voice_agent_by_its_adapter_kind(tmp_path) -> None:
     profile = load_profile(write_app(tmp_path).parent / "models.json")
     models = models_for_voice(profile)
-    assert models.entries["stt"] is profile.models.entries["my_stt"]
+    assert models.entries["stt"] is profile.models.entries["my_stt"] and "speaker_stt" not in models.entries
     assert "stt" not in profile.models.entries  # the profile itself is unchanged
     legacy = load_profile(write_app(tmp_path, {"models": {"stt": _MODELS["models"]["my_stt"]}}))
     assert models_for_voice(legacy) is legacy.models
+
+    speaker = {"adapter": {"preset": "speaker_stt"}, "endpoint": {"base_url": "http://127.0.0.1:8102"}}
+    both = {**_MODELS, "models": {**_MODELS["models"], "my_stt": speaker, "stt": _MODELS["models"]["my_stt"]}}
+    profile = load_profile(write_app(tmp_path, both).parent / "models.json")
+    models = models_for_voice(profile)  # speech_in is the speaker entry: it is the one speech input
+    assert models.entries["speaker_stt"] is profile.models.entries["my_stt"] and "stt" not in models.entries
 
 
 async def test_default_voice_agent_publishes_no_presence(tmp_path, monkeypatch) -> None:

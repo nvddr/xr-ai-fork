@@ -35,12 +35,8 @@
       }
     },
     "speech_in": {
-      "category": "stt",
       "adapter": {
-        "kind": "openai_compat",
-        "capabilities": {
-          "speaker_stream": true
-        }
+        "preset": "speaker_stt"
       },
       "endpoint": {
         "base_url": "http://127.0.0.1:8102"

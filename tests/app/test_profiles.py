@@ -216,20 +216,6 @@ def test_invalid_budgets(tmp_path, budgets, match):
         load_profile(_write(tmp_path / "p.json", {"models": _LEGACY, "roles": _ROLES, "budgets": budgets}))
 
 
-def test_speaker_asr_endpoint_comes_from_speech_in(tmp_path):
-    speaker = {
-        "category": "stt",
-        "adapter": {"kind": "openai_compat", "capabilities": {"speaker_stream": True}},
-        "endpoint": {"base_url": "http://127.0.0.1:8102"},
-        "deployment": {"service": "speaker-stt"},
-    }
-    profile = load_profile(_write(tmp_path / "p.json", {"models": {**_LEGACY, "speech_in": speaker}}))
-    assert profile.speaker_asr_base_url() == "http://127.0.0.1:8102"
-    batch = {"models": {**_LEGACY, "stt": _entry("parakeet_stt", "http://localhost:8103")}}
-    assert load_profile(_write(tmp_path / "q.json", batch)).speaker_asr_base_url() is None
-    assert load_profile(_write(tmp_path / "r.json", {"models": _LEGACY})).speaker_asr_base_url() is None
-
-
 # --- speech roles have no chat methods ----------------------------------------------------------
 
 

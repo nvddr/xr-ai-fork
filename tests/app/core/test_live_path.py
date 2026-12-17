@@ -55,9 +55,10 @@ def test_the_groups_shared_files_load_with_the_settings_its_samples_need(monkeyp
     from xr_ai_voicegate import load_voice_gate_config  # noqa: PLC0415
 
     models = json.loads((GROUP / "models.json").read_text())["models"]
-    assert set(models) == {"vlm", "tts"}  # the roles simple-vlm binds and speaks with (its endpoints: the servers test)
+    assert set(models) == {"vlm", "speaker_stt", "tts"}  # what simple-vlm binds, hears and speaks with (endpoints: the
+    # servers test)
     assert all(entry["adapter"]["preset"] and entry["endpoint"]["base_url"] for entry in models.values())
-    gate = load_voice_gate_config(GROUP / "yaml" / "voice_gate.yaml")  # speaker ASR and mode: the next test
+    gate = load_voice_gate_config(GROUP / "yaml" / "voice_gate.yaml")  # speech input and mode: the next test
     conversation = gate._conversation
     assert conversation is not None  # the phrases the sample's README tells the user to say
     assert (conversation.start_phrase, conversation.stop_phrase) == ("Start talking to me", "Stop talking to me")
@@ -98,7 +99,7 @@ def test_the_group_launcher_runs_each_samples_app_with_its_own_project_and_the_s
     assert (GROUP / "yaml" / hub_yaml["web_client_dir"]).resolve() == REPO / "client-samples" / "web"
 
 
-async def test_the_groups_files_give_required_speaker_asr_and_the_tts_entry(tmp_path) -> None:
+async def test_the_groups_files_give_speaker_asr_and_the_tts_entry(tmp_path) -> None:
     path = _group_app(
         tmp_path,
         "profile: yaml/models.json\n"
@@ -107,8 +108,7 @@ async def test_the_groups_files_give_required_speaker_asr_and_the_tts_entry(tmp_
     app = App.from_config(path, enrollment=PerConnection(admit=None))
     voice = build_voice_agent(app, app._load_profile())
     session = voice._session
-    speaker = session.voice_gate._speaker
-    assert (speaker.backend, speaker.base_url) == ("required", "http://127.0.0.1:8102")
+    assert session.speaker_base_url == "http://127.0.0.1:8102"  # the group's speaker_stt entry
     assert session.voice_gate._mode == "conversation"
     assert session.stt is None  # speaker-only: no batch STT client
     assert session.tts is app._closeables[-1]  # the app closes it
@@ -127,14 +127,10 @@ async def test_without_a_voice_component_speech_out_is_the_tts_entry(tmp_path) -
     await _close(app, voice)
 
 
-async def test_a_speaker_speech_in_turns_speaker_asr_on_and_a_batch_one_leaves_the_file_in_force(tmp_path) -> None:
+async def test_a_speaker_speech_in_selects_speaker_asr_and_a_batch_one_batch_stt(tmp_path) -> None:
     models = {
         "models": {
-            "speech_in": {
-                "category": "stt",
-                "adapter": {"kind": "openai_compat", "capabilities": {"speaker_stream": True}},
-                "endpoint": {"base_url": "http://127.0.0.1:8102"},
-            },
+            "speech_in": {"adapter": {"preset": "speaker_stt"}, "endpoint": {"base_url": "http://127.0.0.1:8102"}},
             "speech_out": {"adapter": {"preset": "pocket_tts"}, "endpoint": {"base_url": "http://localhost:8105"}},
         }
     }  # the speech roles of the app samples' shared profiles
@@ -142,30 +138,31 @@ async def test_a_speaker_speech_in_turns_speaker_asr_on_and_a_batch_one_leaves_t
     (tmp_path / "app.yaml").write_text("{}")
     app = App.from_config(tmp_path / "app.yaml", enrollment=PerConnection(admit=None))
     voice = build_voice_agent(app, app._load_profile())  # speaker-stt on :8102
-    assert voice._session.voice_gate._speaker.base_url == "http://127.0.0.1:8102"
+    assert voice._session.speaker_base_url == "http://127.0.0.1:8102"
+    assert voice._session.stt is None
     await _close(app, voice)
 
     batch = tmp_path / "batch"
     batch.mkdir()
     models["models"]["speech_in"] = {"adapter": {"preset": "parakeet_stt"}, "endpoint": {"base_url": "http://x:1"}}
     (batch / "models.json").write_text(json.dumps(models))
-    shutil.copy(GROUP / "yaml" / "voice_gate.yaml", batch / "voice_gate.yaml")  # speaker required
+    shutil.copy(GROUP / "yaml" / "voice_gate.yaml", batch / "voice_gate.yaml")  # the voice gate only tunes behaviour
     (batch / "app.yaml").write_text("{}")
     app = App.from_config(batch / "app.yaml", enrollment=PerConnection(admit=None))
     voice = build_voice_agent(app, app._load_profile())
-    assert (
-        voice._session.voice_gate._speaker.backend == "required"
-    )  # the file decides; the profile did not force it off
+    assert voice._session.speaker_base_url is None
+    assert type(voice._session.stt).__name__ == "OpenAICompatSTT"
     await _close(app, voice)
 
 
 async def test_the_voice_gate_named_in_app_yaml_wins_over_the_one_beside_it(tmp_path) -> None:
     path = _group_app(tmp_path, "profile: yaml/models.json\nvoice: {voice_gate_yaml: yaml/voice_gate.yaml}\n")
     gate = (GROUP / "yaml" / "voice_gate.yaml").read_text()
-    (tmp_path / "voice_gate.yaml").write_text(gate.replace("backend: required", "backend: auto"))
+    assert "diagnostics: true" in gate
+    (tmp_path / "voice_gate.yaml").write_text(gate.replace("diagnostics: true", "diagnostics: false"))
     app = App.from_config(path, enrollment=PerConnection(admit=None))
     voice = build_voice_agent(app, app._load_profile())
-    assert voice._session.voice_gate._speaker.backend == "required"
+    assert voice._session.voice_gate._speaker.diagnostics is True
     await _close(app, voice)
 
 

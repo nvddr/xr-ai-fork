@@ -50,7 +50,6 @@ PROFILE_ENV: Final = "XR_AI_PROFILE"
 
 _PROFILE_SUFFIXES: Final = (".json", ".yaml", ".yml")
 _WRAPPED_KEYS: Final = ("profile", "roles", "budgets")
-_SPEAKER_SERVICE: Final = "speaker-stt"
 
 
 @dataclass(frozen=True)
@@ -89,17 +88,6 @@ class Profile:
             if resolve_role(self, key) == entry:
                 return budget
         return RoleBudget()
-
-    def speaker_asr_base_url(self, role: str = "speech_in") -> str | None:
-        """Return the speaker-ASR endpoint when ``role`` is the enrolled-speaker service, else ``None``."""
-        try:
-            entry = resolve_role(self, role)
-        except KeyError:
-            return None
-        spec = self.models.entries[entry]
-        if spec.deployment.service == _SPEAKER_SERVICE or spec.adapter.capabilities.get("speaker_stream"):
-            return spec.endpoint.base_url or None
-        return None
 
 
 _CATEGORY_OF: Final = (

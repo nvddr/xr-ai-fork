@@ -30,8 +30,8 @@ folder, `xr-ai-app-single-multimodal-model-examples`.
 |---|---|
 | `app.yaml` | The model profile and voice-gate files, voice activity detection |
 | `prompts/system.txt` | The vision model's instructions |
-| `../models.json` | Model endpoints; the app's roles are its entry names, `vlm` and `tts` |
-| `../yaml/voice_gate.yaml` | Conversation controls, optional wake phrases, listening chime, follow-up window, speaker ASR |
+| `../models.json` | Model endpoints; the app's roles are its entry names, `vlm` and `tts`; `speaker_stt` selects speaker ASR |
+| `../yaml/voice_gate.yaml` | Conversation controls, optional wake phrases, listening chime, follow-up window, speaker-ASR behaviour |
 | `../yaml/device_io_hub.yaml` | Room, ports, web client, and network behavior |
 | `../yaml/media_capture.yaml` | Opt-in session recording |
 

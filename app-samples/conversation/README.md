@@ -44,8 +44,8 @@ its `yaml/conversation_example_worker.yaml`, with the same values.
 | File | Common changes |
 |---|---|
 | `app.yaml` | The model profile and voice-gate files, voice activity detection, frame freshness, context and routing-history budgets, the optional acknowledgment, the alert's check interval |
-| `yaml/voice_gate.yaml` | Conversation controls, optional wake phrases, listening chime, follow-up window, speaker ASR |
-| `yaml/models.json` | Model endpoints; the app's roles are its entry names, `llm`, `router`, `vlm` and `tts` |
+| `yaml/voice_gate.yaml` | Conversation controls, optional wake phrases, listening chime, follow-up window |
+| `yaml/models.json` | Model endpoints; the app's roles are its entry names, `llm`, `router`, `vlm` and `tts`; `speaker_stt` selects speaker ASR |
 | `yaml/device_io_hub.yaml` | Room, ports, web client, and network behavior |
 | `yaml/media_capture.yaml` | Opt-in session recording |
 | `prompts/` | The conversation, current-view, note and alert instructions (the agent sample's) |

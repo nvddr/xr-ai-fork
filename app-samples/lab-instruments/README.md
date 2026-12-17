@@ -81,8 +81,8 @@ its `yaml/lab_instrument_monitoring_worker.yaml`, with the same values.
 |---|---|
 | `app.yaml` | Monitor intervals, lost-instrument timeout, state snapshots, frame freshness, history sizes, marker-scan capture, artifacts directory, voice activity detection |
 | `yaml/device_map.yaml` | QR or ArUco identifiers and their instrument names |
-| `yaml/voice_gate.yaml` | Conversation controls, optional wake phrases, listening chime, follow-up window, speaker ASR |
-| `yaml/models.json` | Model endpoints; the app's roles are its entry names, `llm`, `vlm` and `tts` |
+| `yaml/voice_gate.yaml` | Conversation controls, optional wake phrases, listening chime, follow-up window |
+| `yaml/models.json` | Model endpoints; the app's roles are its entry names, `llm`, `vlm` and `tts`; `speaker_stt` selects speaker ASR |
 | `yaml/device_io_hub.yaml` | Room, ports, web client, and network behavior |
 | `yaml/media_capture.yaml` | Opt-in session recording |
 | `prompts/` | The tool-routing, current-view, instrument and visual-monitor instructions (the agent sample's) |

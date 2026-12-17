@@ -74,7 +74,7 @@ class VoiceConfig:
 
     speech_in: str | None = None
     """The role that hears speech (speech to text); ``None`` uses the profile's ``speech_in`` role, else its entry
-    named ``stt``."""
+    named ``speaker_stt`` (speaker ASR) or ``stt`` (batch STT)."""
 
     speech_out: str | None = None
     """The role that speaks (text to speech); ``None`` uses the profile's ``speech_out`` role, else its entry named
