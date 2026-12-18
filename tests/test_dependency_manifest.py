@@ -256,7 +256,7 @@ def test_manifest_lock_pins_uv_and_python(
             "uvx",
             f"uv@{dependency_manifest.UV_VERSION}",
             "--config-file",
-            "uv.toml",
+            "dependency-manifest/qualification.toml",
             "lock",
             "--upgrade",
             "--python",

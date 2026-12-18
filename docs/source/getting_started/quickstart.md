@@ -53,7 +53,7 @@ exhaustive capability reference.
 Complete {ref}`docker-host-setup` before the first local launch, including on
 DGX Spark. Configure `HF_TOKEN` using {doc}`credentials`.
 
-Run `uv run python main.py` in the sample’s `model-servers/` directory
+Run `uv run --locked python main.py` in the sample’s `model-servers/` directory
 first, then run the same command from the sample directory in a second
 terminal. The examples below start each terminal at the repository root.
 Each local service prepares its own Python environment on first use. The
@@ -90,7 +90,7 @@ From the repository root, start the model launcher.
 
 ```bash
 cd agent-samples/conversation-example/model-servers
-uv run python main.py
+uv run --locked python main.py
 ```
 
 Wait for model readiness, then start the sample in a
@@ -98,7 +98,7 @@ second terminal.
 
 ```bash
 cd agent-samples/conversation-example
-uv run python main.py
+uv run --locked python main.py
 ```
 
 Open the authenticated web-client URL printed by DeviceIOHub and select
@@ -136,7 +136,7 @@ From the repository root, start the model launcher first.
 
 ```bash
 cd agent-samples/simple-vlm-example/model-servers
-uv run python main.py
+uv run --locked python main.py
 ```
 
 The command may download model weights on its first run. Refer to the
@@ -149,7 +149,7 @@ Wait for model readiness, then run the sample in a second terminal.
 
 ```bash
 cd agent-samples/simple-vlm-example
-uv run python main.py
+uv run --locked python main.py
 ```
 
 The sample starts DeviceIOHub and runs its agent inline. For the startup warmup, refer
@@ -230,7 +230,7 @@ which includes Pocket TTS:
 
 ```bash
 cd agent-samples/lab-instrument-monitoring/model-servers
-uv run python main.py
+uv run --locked python main.py
 ```
 
 Wait for model readiness, then start the sample in a
@@ -238,7 +238,7 @@ second terminal.
 
 ```bash
 cd agent-samples/lab-instrument-monitoring
-uv run python main.py
+uv run --locked python main.py
 ```
 
 Connect an existing glasses or platform client using the authenticated URL,
@@ -274,7 +274,7 @@ Pocket TTS:
 
 ```bash
 cd agent-samples/tea-making-sample/model-servers
-uv run python main.py
+uv run --locked python main.py
 ```
 
 Wait for model readiness, then launch the sample in a
@@ -282,7 +282,7 @@ second terminal.
 
 ```bash
 cd agent-samples/tea-making-sample
-uv run python main.py
+uv run --locked python main.py
 ```
 
 Open the DeviceIOHub connection page at `https://localhost:8080`, accept the
@@ -338,7 +338,7 @@ From the repository root, start the model launcher.
 
 ```bash
 cd agent-samples/xr-render-demo/model-servers
-uv run python main.py
+uv run --locked python main.py
 ```
 
 Keep the launcher in this terminal. When all model services are ready, start
@@ -359,7 +359,7 @@ Start XR Render:
 
 ```bash
 cd agent-samples/xr-render-demo
-uv run python main.py
+uv run --locked python main.py
 ```
 
 On Linux x86_64, the orchestrator downloads the pinned LÖVR build to
@@ -379,7 +379,7 @@ To use a custom LOVR build:
 ```bash
 export LOVR_BIN=/path/to/your/lovr   # or set lovr_bin: in scene/scene_service.yaml
 cd agent-samples/xr-render-demo
-uv run python main.py
+uv run --locked python main.py
 ```
 
 **GPU pinning** for the XR side is controlled by `gpu_index` in
@@ -420,7 +420,7 @@ not select or own model deployment profiles.
 
 ```bash
 cd services/device-io-hub
-uv run device_io_hub --config device_io_hub.yaml
+uv run --locked device_io_hub --config device_io_hub.yaml
 ```
 
 Useful for development or when running an agent in a separate terminal. The

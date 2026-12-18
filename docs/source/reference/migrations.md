@@ -53,14 +53,14 @@ Ctrl+C in the model terminal when finished. A supervisor can also send SIGTERM.
 ```bash
 # First terminal, from the repository root
 cd agent-samples/conversation-example/model-servers
-uv run python main.py
+uv run --locked python main.py
 
 # Second terminal, from the repository root
 cd agent-samples/conversation-example
-uv run python main.py
+uv run --locked python main.py
 ```
 
-`uv run` prepares each project automatically.
+`uv run --locked` prepares each project automatically.
 Use `import xr_ai_services` and call the matching function, such as
 `xr_ai_services.device_io_hub()`, for an executable in the checkout or
 installed bundle. Provide absolute paths for separately installed services.
@@ -122,7 +122,7 @@ In saved evaluator commands, replace `--project agent-samples/<sample>/worker`
 with `--project agent-samples/<sample>`. For example:
 
 ```bash
-uv --config-file uv.toml run --project agent-samples/conversation-example \
+uv run --locked --project agent-samples/conversation-example \
   python agent-samples/conversation-example/eval/run_decision_eval.py
 ```
 
