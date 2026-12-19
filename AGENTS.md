@@ -100,9 +100,10 @@ The reference application workflow uses the sample layout under
 test discovery exclude that top-level directory.
 
 - Model-server convenience stacks start from each service's own YAML under
-  `services/` and apply sample-owned overrides under `model-servers/yaml/`. Stop the current stack before changing its settings,
-  switching samples, or updating the checkout; these launchers need no launch
-  history or cross-version reconciliation. Refer to
+  `services/` and apply sample-owned overrides under `model-servers/yaml/`.
+  The model launcher owns its foreground services and stops them on shutdown.
+  Stop the current stack before changing its settings, switching samples, or
+  updating the checkout. Refer to
   [Model-server workflow](docs/source/guides/customizing-model-servers.md).
 - Developer samples import public XR AI package APIs. Keep private module and
   symbol imports inside their owning packages or implementation tests.

@@ -63,8 +63,8 @@ models first:
 uv run --project model-servers simple_vlm_example_model_servers
 ```
 
-Wait for the launcher to report that all processes are ready and return. Then
-start the sample from the same terminal:
+Wait for the launcher to report that all processes are ready. Keep the model
+launcher running and start the sample from this directory in a second terminal.
 
 ```bash
 uv sync
@@ -95,8 +95,8 @@ participant and wait for rendering to finish before stopping the stack; shutdown
 finalizes active raw bundles without starting new renders. The normal command writes no
 session recording.
 
-The local models remain running after the sample stops. From this directory,
-stop them with `uv run --project model-servers simple_vlm_example_model_servers --stop`.
+Press Ctrl+C in the agent terminal to stop the sample. When finished with the
+models, press Ctrl+C in the model terminal.
 
 <!-- Compatibility anchor for a heading consolidated into the documentation. -->
 <a id="relay-visibility"></a>

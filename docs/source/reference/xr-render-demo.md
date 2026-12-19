@@ -144,7 +144,7 @@ Each default `models.json` entry maps a logical role (`llm`, `tts`,
 or `vlm`) to an adapter and endpoint. Editing it changes which
 operator-owned endpoint the demo consumes; it does not reconfigure or restart
 the shared model. Refer to {doc}`/guides/customizing-model-servers` for
-server-side model, port, GPU, or memory changes, then restart the persistent
+server-side model, port, GPU, or memory changes, then restart the
 model stack.
 
 Refer to the generated {doc}`configuration <configuration>` reference for exact
@@ -210,11 +210,9 @@ raw bundle separately.
 ### Nemotron-3-Nano-Omni-30B-A3B-Reasoning — port 8108
 
 A small Python wrapper reads YAML configuration, sets the model environment,
-and starts vLLM through the selected `pip` or Docker backend. The vLLM process
-or container runs in a separate session so the shared model remains available
-across stack restarts; the wrapper monitors its health and reports readiness.
-The sample's model-server stack reuses a healthy instance and replaces one whose
-launch configuration changed.
+and starts vLLM through the selected `pip` or Docker backend. The wrapper
+reports readiness once vLLM is serving and shuts down the backend it owns
+when the foreground model launcher stops.
 
 `vllm serve` uses `--tool-call-parser qwen3_coder` and
 `--reasoning-parser nemotron_v3`. The launcher selects NVFP4 on Blackwell and
@@ -254,8 +252,8 @@ Omitting `video_history_enabled` enables history. The checked-in worker YAML
 sets it to `false` because the sample hub disables recording. With history
 disabled, perception uses current frames only.
 
-Start the sample's model-server stack and wait for its launcher to return before
-starting the sample. Server wrappers check model loading and service reuse.
+Start the sample's model-server stack, wait for readiness, and keep it running
+while starting the sample in a separate terminal.
 The worker waits for required speaker ASR; it does not poll batch STT or TTS
 health endpoints. It retains a tool-shaped LLM
 inference warmup before announcing readiness so that LLM memory settles before

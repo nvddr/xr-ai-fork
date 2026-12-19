@@ -51,6 +51,7 @@ from typing import Sequence, Union
 from ._credentials import load_credentials
 from ._failure import FailureContext, emit_failure_summary, failure_exit_status
 from ._health import stack_health
+from ._process_group import _ProcessGroup
 
 _READY_INTERVAL = 5.0   # seconds between progress lines
 _STOP_TIMEOUT   = 20.0  # seconds before SIGKILL during shutdown
@@ -72,7 +73,7 @@ class Process:
     """Declare one process in a launcher-managed stack."""
 
     name:                str
-    """Label used in launcher output and readiness diagnostics."""
+    """Unique label used in launcher output and readiness diagnostics."""
 
     project:             str | Path
     """uv project path, relative to the sample root or absolute."""
@@ -101,8 +102,7 @@ class Process:
     port:                int | None = None
     """Optional service port metadata.
 
-    The launcher stores but does not inspect this value or stop persistent
-    services by port.
+    The launcher never uses this value to discover or signal a process.
     """
 
     quiet_native_output: bool = False
@@ -218,7 +218,7 @@ def _spawn(
     ready_process_may_exit: bool = False,
     failure_contexts: dict[str, FailureContext] | None = None,
     output_readers: dict[str, tuple[threading.Thread, ...]] | None = None,
-) -> subprocess.Popen:
+) -> _ProcessGroup:
     project = (base / proc.project).resolve()
 
     if shutil.which("uv"):
@@ -285,18 +285,24 @@ def _spawn(
         failure_contexts[proc.name] = failure_context
     prefix = f"[{proc.name}]"
     readers: list[threading.Thread] = []
-    for stream in (p.stdout, p.stderr):
-        reader = threading.Thread(
-            target=_forward,
-            args=(stream, prefix),
-            kwargs={"quiet_native": proc.quiet_native_output},
-            daemon=True,
-        )
-        reader.start()
-        readers.append(reader)
+    group = _ProcessGroup(p)
+    try:
+        for stream in (p.stdout, p.stderr):
+            reader = threading.Thread(
+                target=_forward,
+                args=(stream, prefix),
+                kwargs={"quiet_native": proc.quiet_native_output},
+                daemon=True,
+            )
+            reader.start()
+            readers.append(reader)
+    except BaseException:
+        # The caller cannot track this group until _spawn returns.
+        _shutdown({proc.name: group})
+        raise
     if output_readers is not None:
         output_readers[proc.name] = tuple(readers)
-    return p
+    return group
 
 
 def _drain_output_readers(
@@ -353,7 +359,7 @@ class _ReadinessFailure(SystemExit):
 
 
 def _check_startup_processes(
-    launched: dict[str, subprocess.Popen],
+    launched: dict[str, _ProcessGroup],
     ready_dir: Path,
     allowed_exits: set[str],
 ) -> None:
@@ -377,11 +383,11 @@ def _check_startup_processes(
 def _wait_ready(
     name: str,
     ready_file: Path,
-    proc: subprocess.Popen,
+    proc: _ProcessGroup,
     cancellation: _Cancellation | None = None,
     *,
     ready_processes_may_exit: set[str],
-    launched: dict[str, subprocess.Popen],
+    launched: dict[str, _ProcessGroup],
 ) -> None:
     """Wait for one child while supervising every child launched so far."""
     _wait_ready_parallel(
@@ -390,7 +396,7 @@ def _wait_ready(
     )
 
 
-_ReadyEntry = tuple[str, Path, subprocess.Popen]
+_ReadyEntry = tuple[str, Path, _ProcessGroup]
 
 
 def _wait_ready_parallel(
@@ -398,7 +404,7 @@ def _wait_ready_parallel(
     cancellation: _Cancellation | None = None,
     *,
     ready_processes_may_exit: set[str],
-    launched: dict[str, subprocess.Popen],
+    launched: dict[str, _ProcessGroup],
 ) -> None:
     """Wait for the group while supervising every process launched so far."""
     ready: set[str] = set()
@@ -426,9 +432,9 @@ def _wait_ready_parallel(
 # ── monitor + shutdown ─────────────────────────────────────────────────────────
 
 def _monitor(
-    procs: dict[str, subprocess.Popen],
+    procs: dict[str, _ProcessGroup],
     cancellation: _Cancellation,
-) -> tuple[str, subprocess.Popen] | None:
+) -> tuple[str, _ProcessGroup] | None:
     """Return the first exited process, or ``None`` after SIGINT / SIGTERM."""
     while cancellation.signum is None:
         for name, p in procs.items():
@@ -440,12 +446,14 @@ def _monitor(
         time.sleep(1.0)
 
 
-def _killpg(p: subprocess.Popen, sig: int) -> None:
+def _killpg(p: _ProcessGroup, sig: int) -> None:
     """Send *sig* to the process group of *p* (covers uv + its children)."""
     try:
-        os.killpg(os.getpgid(p.pid), sig)
-    except (ProcessLookupError, OSError):
+        os.killpg(p.pid, sig)
+    except ProcessLookupError:
         pass
+    except OSError as exc:
+        log.warning("Could not signal group %d: %s", p.pid, exc)
 
 
 def _emit_failure_summary(
@@ -473,7 +481,7 @@ def _emit_failure_summary(
 
 
 def _shutdown(
-    procs: dict[str, subprocess.Popen],
+    procs: dict[str, _ProcessGroup],
     no_kill: set[str] | None = None,
 ) -> None:
     """Terminate all running processes; escalate to SIGKILL after the timeout.
@@ -486,7 +494,7 @@ def _shutdown(
         if name in skip:
             log.info("[%s] keeping alive (launch_mode=persist)", name)
             continue
-        if p.poll() is None:
+        if p.running():
             log.info("[%s] stopping…", name)
             _killpg(p, signal.SIGTERM)
 
@@ -497,7 +505,7 @@ def _shutdown(
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             break
-        if p.poll() is None:
+        if p.running():
             try:
                 p.wait(timeout=remaining)
             except (subprocess.TimeoutExpired, KeyboardInterrupt):
@@ -505,13 +513,13 @@ def _shutdown(
 
     # Escalate every remaining child before waiting on any one of them.
     for name, p in procs.items():
-        if name not in skip and p.poll() is None:
+        if name not in skip and p.running():
             log.warning("[%s] force-killing", name)
             _killpg(p, signal.SIGKILL)
 
     deadline = time.monotonic() + _KILL_TIMEOUT
     for name, p in procs.items():
-        if name in skip or p.poll() is not None:
+        if name in skip or not p.running():
             continue
         try:
             p.wait(timeout=max(0.0, deadline - time.monotonic()))
@@ -597,7 +605,7 @@ def run_stack(
     run-log directory when available. Pass
     ``exit_after_ready=True`` to return immediately once everything is ready
     instead — useful for launchers whose processes are all ``launch_mode="persist"``
-    and should outlive the orchestrator (e.g. ``model-servers``).
+    and should outlive the orchestrator.
 
     *base* is the sample root — all relative paths in ``Process.project``
     and ``Process.config`` are resolved against it::
@@ -623,16 +631,18 @@ def run_stack(
     # "persist" and "reuse" processes are left running on shutdown.
     # "reuse" processes are not spawned at all — assumed already running.
     declared = [p for item in processes for p in (item.processes if isinstance(item, Parallel) else [item])]
+    # A duplicate key would replace a live group in the ownership table.
+    if len({p.name for p in declared}) != len(declared):
+        raise ValueError("Process names must be unique within the stack")
     _no_kill = {p.name for p in declared if p.launch_mode in ("persist", "reuse")}
     unchecked_reuse = tuple(p.name for p in declared if p.launch_mode == "reuse")
     allowed_exits = {p.name for p in declared if exit_after_ready and p.launch_mode == "persist"}
 
-    launched: dict[str, subprocess.Popen] = {}
+    launched: dict[str, _ProcessGroup] = {}
     failure_contexts: dict[str, FailureContext] = {}
     output_readers: dict[str, tuple[threading.Thread, ...]] = {}
 
-    # Startup aborts must clean up unfinished persistent launches without
-    # unloading models that are already ready.
+    # A startup abort preserves only explicitly persistent, ready processes.
     aborted = False
     failure_status: int | None = None
     if health_port is not None and (type(health_port) is not int or not 1 <= health_port <= 65535):

@@ -40,4 +40,4 @@ Sample-specific orchestrators and workers remain together under
 services.
 
 Refer to [AI inference servers](https://nvidia.github.io/xr-ai/latest/components/ai-services.html) for model
-deployment, persistence, NIM, caches, and per-service operational guidance.
+deployment, lifecycle, NIM, caches, and per-service operational guidance.

@@ -38,8 +38,5 @@ After synchronization, the source entry point also works:
 uv run main.py
 ```
 
-Stop the configured servers before switching samples or editing server settings:
-
-```bash
-uv run conversation_example_model_servers --stop
-```
+Leave this terminal running after readiness. Press Ctrl+C here to stop the
+model stack before switching samples or editing server settings.

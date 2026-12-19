@@ -52,8 +52,8 @@ local models first:
 uv run --project model-servers lab_instrument_monitoring_model_servers
 ```
 
-Wait for the launcher to report that all processes are ready and return. Then
-start the sample from the same terminal:
+Wait for the launcher to report that all processes are ready. Keep the model
+launcher running and start the sample from this directory in a second terminal.
 
 ```bash
 uv sync
@@ -86,8 +86,8 @@ Connect with the authenticated URL and token printed by DeviceIOHub. Durable
 JSONL output is written below `artifacts/`, and the bounded live event viewer
 is available at `http://127.0.0.1:8092` by default.
 
-The local models remain running after the sample stops. From this directory,
-stop them with `uv run --project model-servers lab_instrument_monitoring_model_servers --stop`.
+Press Ctrl+C in the agent terminal to stop the sample. When finished with the
+models, press Ctrl+C in the model terminal.
 
 <!-- Compatibility anchors for headings consolidated into the documentation. -->
 <a id="file-outputs"></a><a id="foreground-routing-eval"></a>

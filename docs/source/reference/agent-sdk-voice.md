@@ -482,8 +482,8 @@ uv --config-file uv.toml run --project services/speaker-stt \
 
 Each conversation sample's local model stack starts speaker ASR. The
 `procedure-capture-guide` model stack uses batch STT instead. Stop a standalone
-speaker ASR instance before switching to a conversation sample stack's
-hardware configuration; their configuration fingerprints can differ.
+speaker ASR instance before starting a sample model stack that uses the same
+port.
 From the repository root:
 
 ```bash
@@ -494,9 +494,8 @@ uv --config-file uv.toml run --project agent-samples/conversation-example/model-
 The conversation-example launcher composes the
 `services/speaker-stt/speaker_stt/default.yaml` defaults with that sample's
 `model-servers/yaml/<gpu-profile>.yaml` placement
-and capacity overrides, waits for decoder warmup, and reuses matching warm
-instances. The sample's model command with `--stop` includes the speaker
-service. Stop the stack
+and capacity overrides. It waits for decoder warmup and keeps the speaker
+service running until the model launcher stops. Stop the model launcher
 before changing its speaker-service YAML. Native NIM deployment configures the
 worker's ordinary speech adapters for independently deployed Riva endpoints;
 disable `speaker.enabled` when choosing that speech path. Refer to

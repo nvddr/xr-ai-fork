@@ -54,8 +54,8 @@ models first:
 uv run --project model-servers tea_making_sample_model_servers
 ```
 
-Wait for the launcher to report that all processes are ready and return. Then
-start the sample from the same terminal:
+Wait for the launcher to report that all processes are ready. Keep the model
+launcher running and start the sample from this directory in a second terminal.
 
 ```bash
 uv sync
@@ -91,8 +91,8 @@ Say “Stop talking to me” to close the conversation. The optional event viewe
 `http://127.0.0.1:8092` by default, and durable output is written below
 `artifacts/`.
 
-The local models remain running after the sample stops. From this directory,
-stop them with `uv run --project model-servers tea_making_sample_model_servers --stop`.
+Press Ctrl+C in the agent terminal to stop the sample. When finished with the
+models, press Ctrl+C in the model terminal.
 
 <!-- Compatibility anchors for headings consolidated into the documentation. -->
 <a id="run-it"></a><a id="foreground-behavior"></a>

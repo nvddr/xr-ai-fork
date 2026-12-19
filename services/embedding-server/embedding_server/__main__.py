@@ -112,7 +112,6 @@ def run() -> None:
 
     serve(
         backend=backend,
-        persistent=True,
         image=image,
         container_name=_CONTAINER_NAME,
         log_prefix="embedding_server",

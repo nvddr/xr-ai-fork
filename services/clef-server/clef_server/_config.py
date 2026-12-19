@@ -32,7 +32,7 @@ class ServerConfig:
 
 
 def identity(config: ServerConfig) -> dict[str, str]:
-    """Return the exact, non-secret runtime identity used for safe reuse."""
+    """Return the non-secret runtime identity reported by the health endpoint."""
     configuration = {
         "model_name": config.model_name,
         "model_revision": config.model_revision,

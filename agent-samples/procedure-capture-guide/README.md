@@ -49,7 +49,8 @@ servers and wait for them to report ready:
 uv run --project model-servers procedure_capture_guide_model_servers
 ```
 
-Then start the sample from the same terminal:
+Keep the model launcher running and start the sample from this directory in
+a second terminal.
 
 ```bash
 uv sync
@@ -112,11 +113,8 @@ In capture mode, this flag can also be combined with `--output-root PATH`. Refer
 [session recording guide](https://nvidia.github.io/xr-ai/latest/reference/procedure-capture-guide.html#session-recording)
 for output locations and encoding requirements.
 
-Stop the sample with Ctrl+C. The shared models remain running; stop them with:
-
-```bash
-uv run --project model-servers procedure_capture_guide_model_servers --stop
-```
+Press Ctrl+C in the agent terminal to stop the sample. When finished with the
+models, press Ctrl+C in the model terminal.
 
 ## Configure
 

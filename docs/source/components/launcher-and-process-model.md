@@ -97,9 +97,9 @@ def run() -> None:
 
 Worker readiness reports local initialization, not general model availability.
 Batch STT, TTS, LLM, and VLM health are not polled automatically. Start the
-sample's model-server stack and wait for its launcher to return before starting
-the sample, or provision and validate external endpoints first. Server wrappers
-perform their own startup and reuse checks.
+sample's foreground model launcher and wait for model readiness before starting
+the sample in another terminal. For external endpoints, provision and validate
+them before starting the sample.
 
 `VoiceAgent` waits for explicitly supplied `probes`. It also selects the
 configured speaker ASR backend; `speaker.backend: required` waits for that
@@ -173,10 +173,8 @@ after the IPC socket connects, after the HTTP server starts listening, etc.
 Pass `exit_after_ready=True` to `run_stack` to return immediately once
 everything is ready instead of monitoring — useful for launchers whose
 processes are all `launch_mode="persist"` and are designed to outlive the
-orchestrator (e.g. `model-servers`). For a persistent process, this also tells
-a bootstrap that reused an already-running service that it may exit after
-signaling readiness. Without `exit_after_ready=True`, the bootstrap remains
-alive so the launcher can continue monitoring it.
+orchestrator. Sample model launchers stay in the foreground and monitor
+the local inference services they start.
 
 ### The `--ready-file` protocol
 
@@ -185,9 +183,8 @@ process must `Path(path).touch()` the moment it is fully initialized and able
 to serve requests. The launcher blocks on the file's existence; if the process
 exits before creating it, startup is aborted. Owned processes and unfinished
 persistent wrappers are stopped; persistent services that had signaled readiness
-when cleanup began stay running. A service in a separate session needs its
-wrapper to forward shutdown signals; persistent pip-backend vLLM does not
-forward them before readiness and can keep loading.
+when cleanup began stay running. A service that launches work outside its own
+process group must explicitly handle that work's shutdown.
 This makes readiness explicit and process-defined: a model server signals ready
 after weights load, an HTTP server after it starts listening, a worker after
 its IPC receive loop is active.
@@ -228,10 +225,8 @@ processes. Refer to `run_stack` for the API contract.
 - `"own"` (default) — the launcher spawns this process and kills it on
   shutdown.
 - `"persist"` — the launcher spawns this process but leaves it running on
-  shutdown. Use for heavy model servers that need to survive stack restarts
-  (e.g. vLLM containers). Cleanup is the caller's responsibility. The optional
-  `port` field is metadata; `model-servers` uses it to select cleanup targets,
-  while generic `run_stack` does not inspect it.
+  shutdown. The caller is responsible for cleanup. The optional `port` field
+  is metadata for callers.
 - `"reuse"` — the launcher does **not** spawn this process; it is assumed to be
   already running (e.g. started by `model-servers`). The entry in the process
   list documents the dependency; the launcher skips it entirely and does not
@@ -242,9 +237,8 @@ abort during startup (SIGINT, SIGTERM, or an unexpected exit by any launched
 process), the launcher stops `own` processes and `persist` wrappers that have
 not signaled readiness. Persistent services that had signaled readiness when
 cleanup began stay running, including ready members of a parallel group whose
-other members failed. For model-server stacks, use the sample's model command
-with `--stop` to clear retained models. Externally started `reuse` services
-remain untouched. Signal handling stays active through cleanup; repeated SIGINT
+other members failed. Externally started `reuse` services remain under their
+operator's control. Signal handling stays active through cleanup; repeated SIGINT
 or SIGTERM does not interrupt cleanup or force early SIGKILL. A wrapper that
 ignores SIGTERM can take the full 20-second shutdown timeout plus up to 5
 seconds waiting after SIGKILL. SIGKILL and launcher crashes cannot run this

@@ -45,8 +45,8 @@ Clef, first:
 uv run --project model-servers tea_making_sample_model_servers
 ```
 
-Wait for the model launcher to report readiness and return. Then launch the
-sample from the same terminal:
+Wait for model readiness. Keep the launcher running while you start the sample
+from the same directory in a second terminal.
 
 ```bash
 uv sync
@@ -229,7 +229,7 @@ startup, so an invalid contract fails before a participant session begins.
 Restart `tea_making_sample` after an edit; configuration is not hot-reloaded.
 The `--expose-web-events` option intentionally overrides `web_events_host` in
 the runtime copy. Changing `models.local.json` changes the endpoints used by
-the worker and RAG service but not the persistent servers. Refer to
+the worker and RAG service. The model launcher runs separately. Refer to
 {doc}`/guides/customizing-model-servers` for a server-side model, GPU, port, or
 memory change, then restart the sample's model stack.
 

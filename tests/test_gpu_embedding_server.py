@@ -25,9 +25,9 @@ from rag_service import DenseIndex
 from xr_ai_launcher import GPUInventoryError, detect_gpu_config
 from xr_ai_model_server_stack._stack import _configs
 from xr_ai_models import OpenAICompatEmbedding
-from xr_ai_vllm import stop_persistent_servers
 
-from _helpers_subprocess import pick_free_port
+from _helpers import stop_server
+from _helpers_subprocess import pick_free_port, port_is_free
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.gpu]
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,8 +67,6 @@ async def test_tea_embedding_startup_and_retrieval(tmp_path):
         pytest.skip(str(exc))
     config = _embedding_config(profile)
     port = pick_free_port()
-    # Docker ownership is discoverable even before inference binds its port.
-    # A persistent pip child can outlive the wrapper and evade port-based cleanup.
     config.update(
         host="127.0.0.1", port=port, vllm_backend="docker",
         served_model_name="embed",
@@ -136,11 +134,5 @@ async def test_tea_embedding_startup_and_retrieval(tmp_path):
             print(f"Off-topic {query!r}: max_score={scores.max():.6f}; min_score={rag['min_score']}")
             assert await index.retrieve(query, top_k=2) == []
     finally:
-        if process.returncode is None:
-            process.terminate()
-            try:
-                await asyncio.wait_for(process.wait(), timeout=30)
-            except TimeoutError:
-                process.kill()
-                await process.wait()
-        await asyncio.to_thread(stop_persistent_servers, [("embedding_server", port)])
+        await stop_server(process)
+    assert port_is_free(port), f"embedding service still listening on :{port}"

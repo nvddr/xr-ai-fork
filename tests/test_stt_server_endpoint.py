@@ -9,10 +9,9 @@ boots the real model lives in test_gpu_stt_server.py.
 """
 from __future__ import annotations
 
-import signal
 import sys
 from pathlib import Path
-from unittest.mock import AsyncMock, Mock, call
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 import yaml
@@ -83,7 +82,7 @@ def test_cli_selects_config_and_resolves_model_cache(tmp_path, monkeypatch, caps
     monkeypatch.setattr(stt_main, "setup_logging", Mock())
     serve = AsyncMock()
     monkeypatch.setattr(stt_main, "_run", serve)
-    arguments = ["stt_server", "--_serve"]
+    arguments = ["stt_server"]
     if config_kind == "wheel":
         monkeypatch.setattr(stt_main, "__file__", str(tmp_path / "stt_server" / "__main__.py"))
     elif config_kind in {"explicit", "missing"}:
@@ -104,6 +103,7 @@ def test_cli_selects_config_and_resolves_model_cache(tmp_path, monkeypatch, caps
     stt_main.run()
 
     cfg, yaml_dir = serve.await_args.args
+    assert serve.await_args.kwargs == {"ready_file": None}
     expected_cache = {
         "source": (_REPO_ROOT / "models").resolve(),
         "wheel": tmp_path / "models",
@@ -123,188 +123,3 @@ def test_cli_selects_config_and_resolves_model_cache(tmp_path, monkeypatch, caps
 def test_startup_timeout_rejects_non_finite_values(value):
     with pytest.raises(ValueError, match="finite number greater than zero"):
         stt_main._parse_startup_timeout(value)
-
-
-def test_start_persistent_server_returns_healthy_child(monkeypatch):
-    process = Mock()
-    process.poll.return_value = None
-    popen = Mock(return_value=process)
-    monkeypatch.setattr(stt_main.subprocess, "Popen", popen)
-    monkeypatch.setattr(stt_main, "_health_url_ok", lambda _url: True)
-
-    result = stt_main._start_persistent_server(
-        ["stt", "--_serve"], "http://health", startup_timeout_s=600
-    )
-
-    assert result is process
-    popen.assert_called_once_with(["stt", "--_serve"], start_new_session=True)
-    process.wait.assert_not_called()
-
-
-@pytest.mark.parametrize("signum", [signal.SIGINT, signal.SIGTERM])
-def test_startup_signal_terminates_child_and_restores_handlers(monkeypatch, signum):
-    process = Mock()
-    popen = Mock(return_value=process)
-    terminate = Mock()
-    original_handlers = {
-        signal.SIGINT: object(),
-        signal.SIGTERM: object(),
-    }
-    installed_handlers = dict(original_handlers)
-
-    def _signal(sig, handler):
-        previous = installed_handlers[sig]
-        installed_handlers[sig] = handler
-        return previous
-
-    def _interrupt_wait(*_args, **_kwargs):
-        installed_handlers[signum](signum, None)
-
-    monkeypatch.setattr(stt_main.subprocess, "Popen", popen)
-    monkeypatch.setattr(stt_main.signal, "signal", _signal)
-    monkeypatch.setattr(stt_main, "_wait_until_healthy", _interrupt_wait)
-    monkeypatch.setattr(stt_main, "_terminate_process", terminate)
-
-    with pytest.raises(SystemExit) as exc_info:
-        stt_main._start_persistent_server(["stt", "--_serve"], "http://health", 600)
-
-    assert exc_info.value.code == 128 + signum
-    terminate.assert_called_once_with(process)
-    assert installed_handlers == original_handlers
-
-
-def test_signal_during_spawn_terminates_child_before_health_wait(monkeypatch):
-    process = Mock()
-    terminate = Mock()
-    wait_until_healthy = Mock()
-    original_handlers = {
-        signal.SIGINT: object(),
-        signal.SIGTERM: object(),
-    }
-    installed_handlers = dict(original_handlers)
-
-    def _signal(sig, handler):
-        previous = installed_handlers[sig]
-        installed_handlers[sig] = handler
-        return previous
-
-    def _popen(*_args, **_kwargs):
-        installed_handlers[signal.SIGTERM](signal.SIGTERM, None)
-        return process
-
-    monkeypatch.setattr(stt_main.signal, "signal", _signal)
-    monkeypatch.setattr(stt_main.subprocess, "Popen", _popen)
-    monkeypatch.setattr(stt_main, "_wait_until_healthy", wait_until_healthy)
-    monkeypatch.setattr(stt_main, "_terminate_process", terminate)
-
-    with pytest.raises(SystemExit) as exc_info:
-        stt_main._start_persistent_server(["stt", "--_serve"], "http://health", 600)
-
-    assert exc_info.value.code == 128 + signal.SIGTERM
-    terminate.assert_called_once_with(process)
-    wait_until_healthy.assert_not_called()
-    assert installed_handlers == original_handlers
-
-
-def test_wait_until_healthy_reports_detached_child_exit(monkeypatch):
-    process = Mock()
-    process.poll.return_value = 17
-    monkeypatch.setattr(
-        stt_main,
-        "_health_url_ok",
-        lambda _url: pytest.fail("health should not be probed after child exit"),
-    )
-
-    with pytest.raises(RuntimeError, match="exited with status 17"):
-        stt_main._wait_until_healthy(process, "http://health", timeout_s=600)
-
-    process.wait.assert_not_called()
-
-
-def test_idle_reports_detached_child_crash_without_health_delay(monkeypatch):
-    process = Mock()
-    process.wait.return_value = 23
-    monkeypatch.setattr(
-        stt_main,
-        "_health_url_ok",
-        lambda _url: pytest.fail("health should not delay child exit reporting"),
-    )
-
-    with pytest.raises(SystemExit, match="exited with status 23"):
-        stt_main._idle_until_stopped("http://health", process, poll_s=5)
-
-    process.wait.assert_called_once_with(timeout=5)
-
-
-def test_idle_retries_transient_health_failures(monkeypatch):
-    process = Mock()
-    process.wait.side_effect = [
-        stt_main.subprocess.TimeoutExpired("stt", 5),
-        stt_main.subprocess.TimeoutExpired("stt", 5),
-        stt_main.subprocess.TimeoutExpired("stt", 5),
-        0,
-    ]
-    health = Mock(side_effect=[False, False, True])
-    terminate = Mock()
-    monkeypatch.setattr(stt_main, "_health_url_ok", health)
-    monkeypatch.setattr(stt_main, "_terminate_process", terminate)
-
-    stt_main._idle_until_stopped("http://health", process, poll_s=5)
-
-    assert health.call_count == 3
-    terminate.assert_not_called()
-
-
-def test_idle_terminates_child_after_consecutive_health_failures(monkeypatch):
-    process = Mock()
-    process.wait.side_effect = [
-        stt_main.subprocess.TimeoutExpired("stt", 5)
-        for _ in range(stt_main._IDLE_HEALTH_FAILURE_LIMIT)
-    ]
-    terminate = Mock()
-    monkeypatch.setattr(stt_main, "_health_url_ok", lambda _url: False)
-    monkeypatch.setattr(stt_main, "_terminate_process", terminate)
-
-    with pytest.raises(SystemExit, match="consecutive health checks; terminated"):
-        stt_main._idle_until_stopped("http://health", process, poll_s=5)
-
-    assert process.wait.call_count == stt_main._IDLE_HEALTH_FAILURE_LIMIT
-    terminate.assert_called_once_with(process)
-
-
-def test_startup_timeout_terminates_detached_child(monkeypatch):
-    process = Mock()
-    process.poll.return_value = None
-    process.wait.return_value = 0
-    popen = Mock(return_value=process)
-    monkeypatch.setattr(stt_main.subprocess, "Popen", popen)
-
-    def _timeout(*_args, **_kwargs):
-        raise TimeoutError("cold start exceeded budget")
-
-    monkeypatch.setattr(stt_main, "_wait_until_healthy", _timeout)
-
-    with pytest.raises(TimeoutError, match="cold start exceeded budget"):
-        stt_main._start_persistent_server(["stt", "--_serve"], "http://health", 600)
-
-    popen.assert_called_once_with(["stt", "--_serve"], start_new_session=True)
-    process.terminate.assert_called_once_with()
-    process.wait.assert_called_once_with(timeout=stt_main._PROCESS_STOP_TIMEOUT_S)
-
-
-def test_terminate_process_escalates_to_kill():
-    process = Mock()
-    process.poll.return_value = None
-    process.wait.side_effect = [
-        stt_main.subprocess.TimeoutExpired("stt", stt_main._PROCESS_STOP_TIMEOUT_S),
-        0,
-    ]
-
-    stt_main._terminate_process(process)
-
-    process.terminate.assert_called_once_with()
-    process.kill.assert_called_once_with()
-    assert process.wait.call_args_list == [
-        call(timeout=stt_main._PROCESS_STOP_TIMEOUT_S),
-        call(),
-    ]

@@ -172,7 +172,7 @@ hot-reloaded. The `--expose-web-events` option intentionally overrides
 the host to expose the unauthenticated viewer. Changing `models.json` changes
 only the endpoints consumed by this sample. Refer to
 {doc}`/guides/customizing-model-servers` for server-side model, GPU, port, or
-memory changes, then restart the sample's persistent model stack.
+memory changes, then restart the sample's model stack.
 
 Refer to the generated {doc}`configuration <configuration>` reference for exact
 fields, checked-in values, and adjacent YAML comments.

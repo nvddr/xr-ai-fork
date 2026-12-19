@@ -17,6 +17,39 @@ If upgrading from an older release, first apply
 {doc}`migration-history/v0.3.0-beta-to-v0.4.0-beta`. Refer to
 {doc}`migration-history` for earlier guides and apply them in release order.
 
+(foreground-model-server-migration)=
+### Foreground model-server launchers
+
+In [v0.4.0-beta](https://nvidia.github.io/xr-ai/v0.4.0-beta/), the sample model
+launcher returned after readiness and left model services running. Stop any
+such stack **from the old checkout before upgrading**. Use the sample command
+and the explicit GPU profile you launched with, if applicable. For example,
+from the old `agent-samples/conversation-example/` directory, run the following.
+
+```bash
+uv run --project model-servers conversation_example_model_servers --stop
+```
+
+If you already upgraded, use the old checkout or have the original deployment
+operator stop the old services. The new launcher fails when an old listener
+still holds its port or an old Docker container holds its name.
+
+In the updated checkout, run the same command without `--stop` and keep the
+terminal open after readiness. Start the agent in a second terminal. When
+finished, stop the agent and press Ctrl+C in the model terminal. A supervisor
+can stop the model launcher with SIGTERM.
+
+```bash
+uv run --project model-servers conversation_example_model_servers
+```
+
+Custom launchers must drop the `stop` argument from `run_model_stack` and
+replace calls to `stop_persistent_servers` with supervisor shutdown of the model
+launcher. Custom vLLM wrappers must omit `persistent` when calling
+`xr_ai_vllm.serve`.
+Standalone services also run in the foreground. Refer to
+{doc}`/guides/customizing-model-servers` for configuration and launch examples.
+
 ### Model-server defaults
 
 Model-server defaults moved from `services/<service>/<entry>.yaml` into
@@ -31,9 +64,7 @@ For custom sample launchers, replace the short service names passed to
 For example, replace `"vlm"` with `(projects / "vlm-server", "vlm_server")`
 where `projects` points to the services directory. Rename the corresponding
 GPU profile key to `vlm_server`. Keep the worker's model roles unchanged.
-Pass full command names to `stop_persistent_servers` so it recognizes
-`stt_server` and `pocket_tts_server` for service-specific cleanup. The
-bundled sample commands are unchanged. Refer to
+The bundled sample command names are unchanged. Refer to
 {doc}`/guides/customizing-model-servers`.
 
 ### GPU profile names
@@ -83,23 +114,12 @@ into the call instead. Constraints supplied through extras are validated
 against endpoint capabilities before transport. `OpenAICompatVLM` wraps the
 same client, so VLM profile extras follow the same rules.
 
-### Restart Pocket TTS before upgrading
+<a id="restart-pocket-tts-before-upgrading"></a>
 
-The Pocket TTS launcher now reuses a listener only when `/health` identifies
-`service: pocket_tts_server`. A running `v0.4.0-beta` server returns only
-`status: ok`, so the updated launcher rejects it and reports that the port is
-already in use.
+### Update Pocket TTS model artifacts
 
-Before updating, stop the model stack with the old checkout's sample command
-and the GPU profile used to start it. For example, from
-`agent-samples/conversation-example/`:
-
-```bash
-uv run --project model-servers conversation_example_model_servers --stop
-```
-
-For a standalone deployment, stop Pocket TTS through the supervisor that
-started it. Update the checkout and refresh the service environment.
+Stop the previous Pocket TTS deployment as described in
+{ref}`foreground-model-server-migration` before upgrading.
 
 Pocket TTS 4.0.1 uses new model weights, tokenizer, and voice embedding
 revisions. A cache prepared for `v0.4.0-beta` or Pocket TTS 3.1.0 does not
