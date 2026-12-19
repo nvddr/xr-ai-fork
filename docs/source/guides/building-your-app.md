@@ -259,7 +259,7 @@ targets before handing the application to its user.
 
 The application launcher owns only DeviceIOHub, the worker, and any other
 application processes. The separate model-server launcher owns shared model
-startup and readiness. The voice runtime checks required speaker ASR
+startup, readiness, and shutdown. The voice runtime checks required speaker ASR
 readiness, and the copied worker checks LLM, router, and VLM health before
 announcing readiness; it does not perform VLM inference as a startup warmup.
 Adapt those probes to the capabilities the application retains. When a model

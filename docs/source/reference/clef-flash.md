@@ -61,12 +61,10 @@ Hugging Face kernels download to `model_cache/kernels` unless you set the
 cached only in the previous Hugging Face Hub cache location, the first start
 with the new cache location can download them again.
 
-A sample stack that declares `clef_server` stops it with its `--stop` command, which
-signals only a listener carrying the stack's managed-port markers. A server
-already listening on the configured port is reused only when it has those
-ownership markers and its health response matches the
-complete requested server configuration; any other listener causes startup to
-fail before loading model weights.
+Clef runs in the foreground. It binds its configured port before loading
+weights and signals readiness once HTTP requests can be served. Press Ctrl+C
+in the terminal that started it. When a sample model stack starts Clef, stop
+that launcher to shut down its services.
 
 The YAML sets the bind address, port, device, inference dtype, maximum token
 length, and maximum request-body size. The checked-in values use `cuda:0`,

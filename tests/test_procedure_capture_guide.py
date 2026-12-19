@@ -159,9 +159,8 @@ def test_documented_model_deployment_matches_worker(gpu_profile, monkeypatch):
     monkeypatch.setattr(_stack, "detect_gpu_config", lambda: pytest.fail("explicit profile must bypass detection"))
     launched = []
 
-    def launch(processes, base, *, exit_after_ready):
+    def launch(processes, base):
         assert base == server_main.parent
-        assert exit_after_ready is True
         assert all(Path(process.config).is_file() for process in processes)
         launched.extend(processes)
 
@@ -174,7 +173,7 @@ def test_documented_model_deployment_matches_worker(gpu_profile, monkeypatch):
     assert set(models.entries) == {"stt", "tts", "llm", "vlm"}
     for role, process in zip(("stt", "tts", "llm", "vlm"), launched, strict=True):
         assert urlsplit(models.entries[role].endpoint.base_url).port == process.port
-        assert process.launch_mode == "persist"
+        assert process.launch_mode == "own"
     assert services["nemotron_omni_llm_server"].command == "nemotron_omni_llm_server"
     # Match the batch protocol as well as the port; speaker-STT is not a
     # drop-in replacement and would require an enrollment conversation.
@@ -184,14 +183,6 @@ def test_documented_model_deployment_matches_worker(gpu_profile, monkeypatch):
     gate = load_voice_gate_config(config.voice_gate_yaml)
     assert gate._speaker is None
     assert gate._conversation is None
-
-    stopped = []
-    monkeypatch.setattr(sys, "argv", [str(server_main), "--stop", "--gpu-profile", gpu_profile])
-    monkeypatch.setattr(_stack, "require_credentials", lambda *_: pytest.fail("stop must not need credentials"))
-    monkeypatch.setattr(_stack, "run_stack", lambda *_a, **_kw: pytest.fail("stop must not launch"))
-    monkeypatch.setattr(_stack, "stop_persistent_servers", lambda targets: stopped.extend(targets) or True)
-    launcher.run()
-    assert stopped == [(process.name, process.port) for process in launched]
 
 
 @pytest.mark.parametrize("document", [
@@ -203,7 +194,6 @@ def test_documented_model_commands_select_sample_deployment(document):
                 if line.startswith("uv run --project ") and "procedure_capture_guide_model_servers" in line]
     assert commands == [
         "uv run --project model-servers procedure_capture_guide_model_servers",
-        "uv run --project model-servers procedure_capture_guide_model_servers --stop",
     ]
 
 

@@ -251,7 +251,7 @@ contracts. Use these references for implementation and operational detail:
 |---|---|
 | Hub IPC, shared memory, participant isolation, and LiveKit integration | {doc}`Server runtime </components/server-runtime>` |
 | SDK package boundaries, agents, voice, runtime events, and tools | {doc}`Agent SDK </components/agent-sdk>` |
-| Model protocols, deployment profiles, NIM, vLLM, and persistent servers | {doc}`AI services </components/ai-services>` |
+| Model protocols, deployment profiles, NIM, vLLM, and model-server lifecycle | {doc}`AI services </components/ai-services>` |
 | Process ordering, readiness, launch modes, and shutdown | {doc}`Launcher and process model </components/launcher-and-process-model>` |
 | External ports, TLS, proxies, and firewall requirements | {doc}`Networking and firewall </getting_started/networking>` |
 | API keys and credential storage | {doc}`Credentials </getting_started/credentials>` |

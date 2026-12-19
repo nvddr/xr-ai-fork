@@ -387,8 +387,8 @@ efficiently than English. Raise it only together with the Clef service's
 Changing an entry in `models.json` changes only the client adapter or endpoint
 that this sample uses. It does not reconfigure or restart the shared server.
 For a checkpoint, port, GPU, or model-runtime change, refer to
-{doc}`/guides/customizing-model-servers`, update the sample model stack, stop that
-persistent stack, and start it again before restarting this sample.
+{doc}`/guides/customizing-model-servers`. Stop the model launcher, apply the
+change, and start the model stack again before restarting this sample.
 
 Refer to the generated {doc}`configuration <configuration>` reference for exact
 fields, checked-in values, and adjacent YAML comments.

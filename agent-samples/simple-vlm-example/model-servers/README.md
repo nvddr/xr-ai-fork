@@ -16,7 +16,7 @@ for startup, shutdown, switching samples, and configuration composition.
 For example, edit `cuda_visible_devices` for a server in `yaml/dual_48G_ada.yaml`
 to change its GPU placement. Ports, models, and images
 come from each service's own YAML under `services/`. Use `--gpu-profile NAME` for an explicit
-profile on both start and stop.
+profile at startup.
 
 Refer to the
 [configuration reference](https://nvidia.github.io/xr-ai/latest/reference/configuration.html)
@@ -37,8 +37,5 @@ After synchronization, the source entry point also works:
 uv run main.py
 ```
 
-Stop the configured servers before switching samples or editing server settings:
-
-```bash
-uv run simple_vlm_example_model_servers --stop
-```
+Leave this terminal running after readiness. Press Ctrl+C here to stop the
+model stack before switching samples or editing server settings.

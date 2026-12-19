@@ -367,7 +367,7 @@ def test_sample_readmes_use_sample_directory_commands() -> None:
             )
         if sample_dir.parent.name == "agent-samples":
             assert f"uv run --project model-servers {sample_dir.name.replace('-', '_')}_model_servers" in bash
-            assert "same terminal" in run_section
+            assert "second terminal" in run_section
             assert "sample configuration guide" in configure_section
 
 

@@ -5,8 +5,7 @@
 
 Stdlib-only by contract (see package docstring). ``yaml`` is imported
 function-locally in :func:`load_config` so ``import xr_ai_vllm`` stays
-dependency-free for the orchestrator ``--stop`` path, which declares no
-pyyaml.
+dependency-free until a service loads YAML.
 """
 from __future__ import annotations
 

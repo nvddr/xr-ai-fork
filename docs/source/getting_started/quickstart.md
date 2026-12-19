@@ -30,8 +30,9 @@ Before launching a voice sample, refer to {ref}`onnx-runtime-telemetry`.
 If outbound ONNX Runtime telemetry is unwanted, export
 `ORT_DISABLE_TELEMETRY=1` in the launch environment before starting the process.
 
-Start only the local model services the sample needs, wait for their launcher
-to report readiness and return, then start the sample from the same terminal.
+Start the local model services in one terminal and leave their launcher
+running. When the launcher reports readiness, start the sample in a second
+terminal from the same sample directory.
 For model services hosted externally, configure and validate those endpoints
 before starting the sample; a mixed setup can use both local and external
 services. Once the sample is ready, any supported client — web browser, Android
@@ -54,9 +55,8 @@ Complete {ref}`docker-host-setup` before the first local launch, including on
 DGX Spark. Configure `HF_TOKEN` using {doc}`credentials`.
 
 Each sample has a `model-servers/` convenience launcher for just the inference
-services it needs. The commands below start that stack, wait for healthy
-servers, and return to the same terminal. Models stay warm across agent
-restarts. Compatible independently deployed endpoints can also serve the
+services it needs. The model launcher stays in the foreground and keeps the
+models loaded across agent restarts. Compatible independently deployed endpoints can also serve the
 sample; refer to {doc}`/guides/deploying-with-nim`.
 
 The model-server launchers detect the GPU and select a bundled profile. To
@@ -66,12 +66,10 @@ hardware or failed GPU inventory stops automatic selection; refer to
 {doc}`requirements` for custom profiles. First launch downloads missing weights
 and can take tens of minutes.
 
-Before switching samples, updating the checkout, or editing server settings,
-stop the current agent and its model stack with that sample's model command
-and `--stop`. Use the same explicit GPU profile, then start the destination
-stack and agent. This releases unused models and applies the current settings
-without keeping track of previous launches. Refer to
-{doc}`/guides/customizing-model-servers` for configuration and the full flow.
+To stop, press Ctrl+C in the agent terminal and then in the model terminal.
+Stop both before switching samples, updating the checkout, or editing server
+settings. Refer to {doc}`/guides/customizing-model-servers` for configuration
+and the full workflow.
 
 ## Conversation example
 
@@ -87,8 +85,8 @@ cd agent-samples/conversation-example
 uv run --project model-servers conversation_example_model_servers
 ```
 
-Wait for the model launcher to report readiness and return, then start the
-sample from the same terminal:
+Wait for model readiness, then start the sample from this directory in a
+second terminal.
 
 ```bash
 uv sync
@@ -103,12 +101,8 @@ prompted. After the agent reports ready, say
 pointing the camera at an object. Typed questions also work without opening a
 voice conversation. Refer to {doc}`clients` for other client platforms.
 
-Press Ctrl+C to stop the sample. Its local model services remain running;
-stop them separately from the same sample directory:
-
-```bash
-uv run --project model-servers conversation_example_model_servers --stop
-```
+Press Ctrl+C in the agent terminal to stop the sample. When finished with the
+models, press Ctrl+C in the model terminal.
 
 ## Simple VLM example (vision Q&A over voice + text)
 
@@ -143,6 +137,9 @@ The command may download model weights on its first run. Refer to the
 credentials. The model services remain running across sample restarts.
 
 ### Step 1 — Start the server
+
+Wait for model readiness, then run the sample in a second terminal from the
+same sample directory.
 
 ```bash
 uv sync
@@ -237,8 +234,8 @@ cd agent-samples/lab-instrument-monitoring
 uv run --project model-servers lab_instrument_monitoring_model_servers
 ```
 
-Wait for the model launcher to report readiness and return, then start the
-sample from the same terminal:
+Wait for model readiness, then start the sample from this directory in a
+second terminal.
 
 ```bash
 uv sync
@@ -286,8 +283,8 @@ cd agent-samples/tea-making-sample
 uv run --project model-servers tea_making_sample_model_servers
 ```
 
-Wait for the model launcher to report readiness and return, then launch the
-sample from the same terminal:
+Wait for model readiness, then launch the sample from this directory in a
+second terminal.
 
 ```bash
 uv sync
@@ -348,15 +345,15 @@ map, agentic-loop details, and XR session lifecycle.
 **Requires `model-servers` to be running first** — the demo does not start its
 own model services.
 
-### Step 1 — Start model servers (once)
+### Step 1 — Start model servers
 
 ```bash
 cd agent-samples/xr-render-demo
 uv run --project model-servers xr_render_demo_model_servers
 ```
 
-This exits immediately once all configured services are ready. Weights stay
-loaded in the background.
+Keep the launcher in this terminal. When all model services are ready, start
+the demo from this directory in a second terminal.
 
 ### Step 2 — Start the demo
 
@@ -428,11 +425,8 @@ Speak naturally: the agent accepts questions, commands, and follow-up requests.
 The scene draws two shapes, boxes and spheres; ask for either by name. Refer to
 {doc}`Connecting clients <clients>` for headset and native-client setup.
 
-To stop the model servers when done:
-
-```bash
-uv run --project model-servers xr_render_demo_model_servers --stop
-```
+Press Ctrl+C in the agent terminal to stop the sample. When finished with the
+models, press Ctrl+C in the model terminal.
 
 XR Render uses the configured endpoints in `yaml/models.json`; it does
 not select or own model deployment profiles.

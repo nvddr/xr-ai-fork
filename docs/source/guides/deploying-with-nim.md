@@ -93,8 +93,8 @@ protocol; hosted NVCF speech additionally needs its model's `function_id`.
 Each entry has `deployment.ownership: external`. The deployment remains owned
 by its operator when the sample exits or restarts. This file is a consumer
 profile; do not pass it to a sample's `model-servers/` launcher. Those launchers
-select local services in their source and accept only `--stop` and
-`--gpu-profile`, besides help.
+select local services in their source and accept `--gpu-profile` to select a
+hardware profile.
 
 The checked-in voice workers include the existing `xr-ai-models[riva]` extra.
 Applications copied from an earlier sample must enable that extra in their
@@ -214,9 +214,8 @@ application latency in the deployment environment.
 ## Switch an existing sample
 
 Stop the agent and its local model stack before switching to NIM endpoints.
-Use the current sample's model command with `--stop` and the same explicit
-`--gpu-profile NAME` used at startup. Refer to
-{doc}`customizing-model-servers` for the stop/start workflow.
+Press Ctrl+C in the agent terminal and then in the model terminal. Refer to
+{doc}`customizing-model-servers` for the startup and shutdown workflow.
 
 Keep copies of the sample's active local JSON and selected voice-gate YAML.
 Replace the NIM inference roles listed in the table below, including the

@@ -30,8 +30,11 @@ import argparse
 import asyncio
 import io
 import os
+import signal
+import socket
 import sys
 import threading
+from contextlib import suppress
 from importlib.resources import files
 from pathlib import Path, PurePosixPath
 
@@ -236,29 +239,48 @@ async def _run(cfg: dict, yaml_dir: Path, ready_file: Path | None = None) -> Non
     port = int(cfg.get("port", _DEFAULT_PORT))
     host = cfg.get("host", "0.0.0.0")
 
-    app, backend = _build_app(cfg, model_cache)
+    family = socket.AF_INET6 if ":" in host else socket.AF_INET
+    with socket.create_server((host, port), family=family) as listener:
+        listener.setblocking(False)
+        app, backend = _build_app(cfg, model_cache)
+        await asyncio.to_thread(backend._ensure_loaded)
+        config = uvicorn.Config(app, host=host, port=port, log_level="warning")
+        server = uvicorn.Server(config)
 
-    loop = asyncio.get_running_loop()
-    await loop.run_in_executor(None, backend._ensure_loaded)
-
-    config = uvicorn.Config(app, host=host, port=port, log_level="warning")
-    server = uvicorn.Server(config)
-
-    logger.info("Ready  →  http://localhost:{}/v1", port)
-    # Signal readiness to the launcher AFTER the model is loaded (above) so
-    # _wait_ready unblocks. Without this the launcher blocks forever — the
-    # process stays alive serving, so it never appears via proc.poll() either.
-    if ready_file:
-        ready_file.touch()
-    await server.serve()
-    logger.info("Stopped.")
+        marker = None
+        task = asyncio.create_task(server.serve(sockets=[listener]))
+        try:
+            while not server.started:
+                if task.done():
+                    await task
+                    if server.should_exit and not server.lifespan.should_exit:
+                        return
+                    raise RuntimeError("HTTP server stopped before becoming ready")
+                await asyncio.sleep(0.05)
+            if not server.should_exit:
+                if ready_file is not None:
+                    marker = ready_file.open("x")
+                logger.info("Ready at {}:{}", host, listener.getsockname()[1])
+            await asyncio.shield(task)
+        finally:
+            try:
+                if marker is not None:
+                    with marker, suppress(FileNotFoundError):
+                        if os.path.samestat(os.fstat(marker.fileno()), ready_file.lstat()):
+                            ready_file.unlink()
+            finally:
+                if not task.done():
+                    server.should_exit = True
+                    await task
 
 
 def run() -> None:
     sys.stdout.reconfigure(line_buffering=True)
     sys.stderr.reconfigure(line_buffering=True)
 
-    p = argparse.ArgumentParser(allow_abbrev=False)
+    setup_logging("tts-magpie")
+
+    p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument("--config",     type=Path, default=None)
     p.add_argument("--ready-file", type=Path, default=None)
     ns = p.parse_args()
@@ -280,18 +302,17 @@ def run() -> None:
     else:
         yaml_dir = ns.config.parent.resolve()
 
-    # A managed stack can outlive its launcher. Linux exposes the exec-time
-    # environment in /proc, so record the selected port before serving.
-    if os.environ.get("_XR_AI_LAUNCHER_PROCESS_GROUP_OWNER") == "magpie_tts_server":
-        markers = {"XR_AI_VLLM_MANAGED": "1", "XR_AI_VLLM_PORT": str(int(cfg.get("port", _DEFAULT_PORT)))}
-        if any(os.environ.get(key) != value for key, value in markers.items()):
-            os.execvpe(
-                sys.executable,
-                [sys.executable, "-m", "magpie_tts_server", *sys.argv[1:]],
-                os.environ | markers,
-            )
-    setup_logging("tts-magpie")
-    asyncio.run(_run(cfg, yaml_dir, ready_file=ns.ready_file))
+    # Uvicorn replays captured signals after shutdown. Keep TERM in Python so
+    # cancellation unwinds the listener and readiness-file cleanup.
+    previous = signal.signal(signal.SIGTERM, signal.default_int_handler)
+    try:
+        asyncio.run(_run(cfg, yaml_dir, ready_file=ns.ready_file))
+    except KeyboardInterrupt:
+        pass
+    except OSError as exc:
+        raise SystemExit(f"[magpie_tts_server] {exc}") from None
+    finally:
+        signal.signal(signal.SIGTERM, previous)
 
 
 if __name__ == "__main__":

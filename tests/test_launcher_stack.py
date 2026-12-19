@@ -34,7 +34,7 @@ def test_spawn_marks_the_launcher_owned_process_group(monkeypatch, tmp_path):
         failure_contexts=failure_contexts,
     )
 
-    assert result is spawned
+    assert result.leader is spawned
     assert failure_contexts["tts"].service == "tts"
     kwargs = popen.call_args.kwargs
     assert kwargs["start_new_session"] is True
@@ -54,6 +54,26 @@ def test_spawn_marks_the_launcher_owned_process_group(monkeypatch, tmp_path):
         popen.call_args.kwargs["env"][_stack._READY_PROCESS_MAY_EXIT_ENV]
         == "1"
     )
+
+
+def test_reader_setup_failure_stops_the_unregistered_group(monkeypatch, tmp_path):
+    spawned = Mock()
+    monkeypatch.setattr(_stack.subprocess, "Popen", Mock(return_value=spawned))
+    monkeypatch.setattr(_stack.threading.Thread, "start", Mock(side_effect=RuntimeError("reader failed")))
+    shutdown = Mock()
+    monkeypatch.setattr(_stack, "_shutdown", shutdown)
+    with pytest.raises(RuntimeError, match="reader failed"):
+        _stack._spawn(_stack.Process("service", tmp_path, "service"), tmp_path, tmp_path / "ready")
+    assert shutdown.call_args.args[0]["service"].leader is spawned
+
+
+def test_duplicate_labels_rejected_before_spawn(monkeypatch, tmp_path):
+    monkeypatch.setattr(_stack, "load_credentials", lambda: None)
+    monkeypatch.setattr(_stack, "_spawn", lambda *_a, **_kw: pytest.fail("must reject before spawn"))
+    one = _stack.Process("model", tmp_path, "first")
+    two = _stack.Process("model", tmp_path, "second")
+    with pytest.raises(ValueError, match="unique"):
+        _stack.run_stack([one, _stack.Parallel([two])], tmp_path)
 
 
 class TestProcessDataclass:
@@ -127,11 +147,11 @@ def test_shutdown_escalates_all_children_with_shared_budgets(monkeypatch, reap_d
             self.exit_at = exit_at
             self.reaped = False
 
-        def poll(self):
+        def running(self):
             if self.exit_at is not None and now >= self.exit_at:
                 self.reaped = True
-                return 0
-            return None
+                return False
+            return True
 
         def wait(self, timeout):
             nonlocal now

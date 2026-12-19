@@ -300,7 +300,6 @@ refer to [Software bill of materials](docs/source/guides/sbom.md).
   - `pyyaml>=6.0`
   - `xr-ai-launcher` → [`xr-ai-launcher`](utils/xr-ai-launcher/) (local, editable)
   - `xr-ai-logging` → [`xr-ai-logging`](utils/xr-ai-logging/) (local, editable)
-  - `xr-ai-vllm` → [`xr-ai-vllm`](utils/xr-ai-vllm/) (local, editable)
 - Optional dependency groups: none
 - Commands: none
 
@@ -322,8 +321,7 @@ refer to [Software bill of materials](docs/source/guides/sbom.md).
 - Python: `>=3.11,<3.15`
 - Build dependencies:
   - `hatchling`
-- Runtime dependencies:
-  - `xr-ai-launcher` → [`xr-ai-launcher`](utils/xr-ai-launcher/) (local, editable)
+- Runtime dependencies: none
 - Optional dependency groups: none
 - Commands: none
 
@@ -359,7 +357,6 @@ refer to [Software bill of materials](docs/source/guides/sbom.md).
   - `torchvision>=0.28.0`
   - `transformers>=5.17.0`
   - `uvicorn[standard]>=0.34.0`
-  - `xr-ai-launcher` → [`xr-ai-launcher`](utils/xr-ai-launcher/) (local, editable)
   - `xr-ai-logging` → [`xr-ai-logging`](utils/xr-ai-logging/) (local, editable)
 - Optional dependency groups: none
 - Commands:
@@ -595,7 +592,6 @@ refer to [Software bill of materials](docs/source/guides/sbom.md).
   - `pyyaml>=6.0`
   - `xr-ai-voicegate` → [`xr-ai-voicegate`](utils/xr-ai-voicegate/) (local, editable)
   - `xr-ai-logging` → [`xr-ai-logging`](utils/xr-ai-logging/) (local, editable)
-  - `xr-ai-launcher` → [`xr-ai-launcher`](utils/xr-ai-launcher/) (local, editable)
   - `torch` (index: `pytorch-cu132`)
   - `nemo-toolkit[asr,cu13]` (source: `https://github.com/NVIDIA-NeMo/Speech, rev=1688cc3d6a9ade854f544987810c53f605dc86fc`)
   - `lightning>2.2.1,<=2.4.0` (source: `https://github.com/Lightning-AI/pytorch-lightning, tag=2.4.0`)

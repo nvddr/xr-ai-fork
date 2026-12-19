@@ -28,19 +28,17 @@ _SERVERS = (
 
 
 def run() -> None:
-    """Start the sample's model servers, or stop them when requested."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--stop", action="store_true",
-        help="Stop this sample's configured model servers and exit.",
+    """Run the sample's model servers in the foreground."""
+    parser = argparse.ArgumentParser(
+        description=__doc__, epilog="Keep this terminal open. Press Ctrl+C to stop all launched models.",
     )
     parser.add_argument(
         "--gpu-profile", metavar="NAME",
-        help="Select a startup hardware profile; with --stop, apply its port overrides without GPU detection.",
+        help="Select a hardware profile for the foreground model servers.",
     )
     args = parser.parse_args()
     try:
-        run_model_stack(_BASE, _SERVERS, stop=args.stop, gpu_profile=args.gpu_profile)
+        run_model_stack(_BASE, _SERVERS, gpu_profile=args.gpu_profile)
     except (ValueError, RuntimeError) as exc:
         parser.error(str(exc))
 

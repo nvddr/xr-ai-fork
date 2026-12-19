@@ -55,16 +55,10 @@ On connection, capture mode offers **check setup**, **start capture**, and
 **stop capture**. This welcome is only sent on connection. Other speech while idle does not trigger a reply,
 and the welcome is not repeated after "Capture stopped."
 
-To stop the sample, press Ctrl+C. The shared model servers remain running.
-To stop the services selected by this sample's deployment:
-
-```bash
-uv run --project model-servers procedure_capture_guide_model_servers --stop
-```
-
-Stop the model stack before changing server settings, switching samples, or
-updating the checkout. If you changed ports in a GPU profile, pass the same
-`--gpu-profile NAME` on stop.
+Press Ctrl+C in the agent terminal to stop the sample. When finished with the
+models, press Ctrl+C in the model terminal.
+Stop both before changing server settings, switching samples, or updating
+the checkout.
 
 ## Output destination
 

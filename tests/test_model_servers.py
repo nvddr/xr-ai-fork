@@ -371,7 +371,7 @@ def test_sample_profiles_match_deployment(tmp_path, sample, profile):
         assert endpoint.port in ports
     for process in processes:
         assert (Path(process.project) / "pyproject.toml").is_file()
-        assert process.launch_mode == "persist"
+        assert process.launch_mode == "own"
         config = yaml.safe_load(Path(process.config).read_text())
         assert config["model_cache"] == str((_REPO_ROOT / "models").resolve())
         assert process.port == config["port"]
@@ -400,15 +400,13 @@ _BATCH = ((_REPO_ROOT / "services/stt-server", "stt_server"),)
 _CLEF = ((_REPO_ROOT / "services/clef-server", "clef_server"),)
 
 
-def test_start_materializes_configs_through_readiness_and_does_not_stop(monkeypatch, custom_profile):
+def test_start_keeps_merged_configs_for_foreground_lifetime(monkeypatch, custom_profile):
     monkeypatch.setattr(_stack, "detect_gpu_config", lambda: "custom")
     credentials = []
     monkeypatch.setattr(_stack, "require_credentials", lambda name: credentials.append(name))
-    monkeypatch.setattr(_stack, "stop_persistent_servers", lambda *_a: pytest.fail("start must not sweep servers"))
     launched = []
-    def launch(processes, root, *, exit_after_ready):
+    def launch(processes, root):
         assert root == custom_profile
-        assert exit_after_ready is True
         assert [p.name for p in processes] == ["speaker_stt", "pocket_tts_server", "vlm_server"]
         for process in processes:
             assert Path(process.config).is_file()
@@ -417,27 +415,6 @@ def test_start_materializes_configs_through_readiness_and_does_not_stop(monkeypa
     run_model_stack(custom_profile, _CUSTOM_SERVERS)
     assert credentials == ["HF_TOKEN"]
     assert launched and not any(path.exists() for path in launched)
-
-
-def test_stop_failure_is_reported(monkeypatch, custom_profile):
-    monkeypatch.setattr(_stack, "stop_persistent_servers", lambda *_a: False)
-    with pytest.raises(RuntimeError, match="could not be stopped"):
-        run_model_stack(custom_profile, _CUSTOM_SERVERS, stop=True, gpu_profile="custom")
-
-
-def test_default_stop_needs_no_gpu_or_credentials(monkeypatch, custom_profile):
-    from xr_ai_launcher import GPUInventoryError
-
-    monkeypatch.delenv("HF_TOKEN", raising=False)
-    def failed_inventory():
-        raise GPUInventoryError("nvidia-smi unavailable")
-    monkeypatch.setattr(_stack, "detect_gpu_config", failed_inventory)
-    monkeypatch.setattr(_stack, "require_credentials", lambda *_a: pytest.fail("stop required credentials"))
-    monkeypatch.setattr(_stack, "run_stack", lambda *_a, **_kw: pytest.fail("stop launched servers"))
-    stopped = []
-    monkeypatch.setattr(_stack, "stop_persistent_servers", lambda targets: stopped.extend(targets) or True)
-    run_model_stack(custom_profile, _CUSTOM_SERVERS, stop=True)
-    assert stopped == [("speaker_stt", 8102), ("pocket_tts_server", 8105), ("vlm_server", 8100)]
 
 
 def test_failed_readiness_retains_private_merged_configs_without_credentials(monkeypatch, capsys, custom_profile):
@@ -473,16 +450,11 @@ def test_failed_readiness_retains_private_merged_configs_without_credentials(mon
     assert str(captured[-1]) in capsys.readouterr().err
 
 
-def test_override_paths_and_ports_are_used_for_stop(monkeypatch, profile_base):
-    monkeypatch.setattr(_stack, "detect_gpu_config", lambda: pytest.fail("explicit stop detected GPU"))
-    monkeypatch.setattr(_stack, "require_credentials", lambda *_a: pytest.fail("stop required credentials"))
+def test_override_paths_and_ports_are_used_for_start(profile_base):
     (profile_base / "yaml/custom.yaml").write_text('stt_server:\n  port: 9213\n  model_cache: ../cache\n')
     config = _stack._configs(profile_base, _BATCH, "custom")["stt_server"]
     assert config["model_cache"] == str(profile_base / "cache")
-    stopped = []
-    monkeypatch.setattr(_stack, "stop_persistent_servers", lambda targets: stopped.extend(targets) or True)
-    run_model_stack(profile_base, _BATCH, stop=True, gpu_profile="custom")
-    assert stopped == [("stt_server", 9213)]
+    assert config["port"] == 9213
 
 
 def test_clef_is_selected_with_service_defaults(tmp_path, profile_base):
@@ -490,23 +462,12 @@ def test_clef_is_selected_with_service_defaults(tmp_path, profile_base):
     (base / "yaml/custom.yaml").write_text("clef_server: {device: cuda:1, port: 9210}\n")
     processes = _stack._processes(base, _CLEF, _stack._configs(base, _CLEF, "custom"), tmp_path)
     assert [(p.name, p.command, p.port, p.launch_mode) for p in processes] == [
-        ("clef_server", "clef_server", 9210, "persist"),
+        ("clef_server", "clef_server", 9210, "own"),
     ]
     assert Path(processes[0].project) == _REPO_ROOT / "services/clef-server"
     config = yaml.safe_load(Path(processes[0].config).read_text())
     assert config["model_cache"] == str((_REPO_ROOT / "models").resolve())
     assert config["device"] == "cuda:1"
-
-
-@pytest.mark.parametrize("profile,port", [(None, 8120), ("custom", 9210)])
-def test_clef_stop_uses_selected_port(monkeypatch, profile_base, profile, port):
-    (profile_base / "yaml/custom.yaml").write_text("clef_server: {port: 9210}\n")
-    monkeypatch.setattr(_stack, "detect_gpu_config", lambda: pytest.fail("stop detected GPU"))
-    monkeypatch.setattr(_stack, "require_credentials", lambda *_a: pytest.fail("stop required credentials"))
-    stopped = []
-    monkeypatch.setattr(_stack, "stop_persistent_servers", lambda targets: stopped.extend(targets) or True)
-    run_model_stack(profile_base, _CLEF, stop=True, gpu_profile=profile)
-    assert stopped == [("clef_server", port)]
 
 
 @pytest.mark.parametrize("body", [
@@ -519,15 +480,13 @@ def test_invalid_profile_fails_before_any_lifecycle_action(profile_base, body):
         _stack._configs(profile_base, _BATCH, "custom")
 
 
-def test_colliding_ports_fail_before_start_or_stop(custom_profile, monkeypatch):
+def test_colliding_ports_fail_before_start(custom_profile, monkeypatch):
     (custom_profile / "yaml/custom.yaml").write_text(
         "speaker_stt: {}\npocket_tts_server: {port: 8102}\nvlm_server: {}\n",
     )
     monkeypatch.setattr(_stack, "run_stack", lambda *a, **kw: pytest.fail("started servers"))
-    monkeypatch.setattr(_stack, "stop_persistent_servers", lambda *a: pytest.fail("stopped servers"))
-    for stop in (False, True):
-        with pytest.raises(ValueError, match="distinct ports"):
-            run_model_stack(custom_profile, _CUSTOM_SERVERS, gpu_profile="custom", stop=stop)
+    with pytest.raises(ValueError, match="distinct ports"):
+        run_model_stack(custom_profile, _CUSTOM_SERVERS, gpu_profile="custom")
 
 
 def test_defaults_come_from_selected_service_without_importing_it(tmp_path):
@@ -556,7 +515,9 @@ def test_unknown_profile_reports_choices(custom_profile):
 
 
 @pytest.mark.parametrize("sample", _SAMPLES)
-@pytest.mark.parametrize("argv,code", [(["--help"], 0), (["--models", "x"], 2), (["--allow-anonymous"], 2)])
+@pytest.mark.parametrize("argv,code", [
+    (["--help"], 0), (["--stop"], 2), (["--models", "x"], 2), (["--allow-anonymous"], 2),
+])
 def test_cli_help_and_removed_options_do_not_touch_servers(monkeypatch, sample, argv, code):
     spec = importlib.util.spec_from_file_location(
         "sample_models", _REPO_ROOT / "agent-samples" / sample / "model-servers/main.py",
@@ -616,18 +577,14 @@ def test_repository_yaml_paths_exclude_apps_and_virtual_environments(
     assert _repository_yaml_paths(tmp_path) == sorted((included, nested_apps))
 
 
-@pytest.mark.skipif(not Path("/proc/self/environ").exists(), reason="Linux process ownership")
-def test_custom_magpie_stack_stops_only_its_marked_listener(profile_base, monkeypatch):
-    import threading
-    import time
+def test_custom_magpie_stack_shuts_down_its_live_listener(profile_base, monkeypatch):
+    import signal
 
     from xr_ai_launcher import _stack as launcher
-    from xr_ai_vllm import _docker
 
-    from _helpers_subprocess import health_ok, pick_free_port
+    from _helpers_subprocess import health_ok, pick_free_port, port_is_free
 
-    # Exercise the real CLI, exec-time environment, HTTP server and stop path
-    # with a tiny NeMo stand-in instead of downloading weights.
+    # Exercise the real CLI and HTTP server with a tiny NeMo stand-in.
     project = _REPO_ROOT / "services/magpie-tts"
     servers = ((project, "magpie_tts_server"),)
     port = pick_free_port()
@@ -648,33 +605,12 @@ def test_custom_magpie_stack_stops_only_its_marked_listener(profile_base, monkey
     monkeypatch.setattr(_stack, "require_credentials", lambda *_: None)
     # Use the launcher's python -m fallback in the test interpreter.
     monkeypatch.setattr(launcher.shutil, "which", lambda *_a, **_kw: None)
-    launched = []
-    spawn = launcher._spawn
 
-    def capture(*args, **kwargs):
-        proc = spawn(*args, **kwargs)
-        launched.append(proc)
-        return proc
+    def stop_after_ready(launched, cancellation):
+        assert list(launched) == ["magpie_tts_server"]
+        assert health_ok(port)
+        cancellation._request(signal.SIGTERM, None)
 
-    monkeypatch.setattr(launcher, "_spawn", capture)
-    try:
-        run_model_stack(profile_base, servers, gpu_profile="custom")
-        proc, = launched
-        deadline = time.monotonic() + 10
-        while not health_ok(port):
-            assert proc.poll() is None and time.monotonic() < deadline
-            time.sleep(0.05)
-        assert _docker.is_xr_ai_server_process(proc.pid, "magpie_tts_server", port)
-        assert not _docker.is_xr_ai_server_process(proc.pid, "magpie_tts_server", port + 1)
-        # Restrict discovery to the child of this test. The stop helper still
-        # verifies /proc and signals the process, which the parent must reap.
-        monkeypatch.setattr(_docker, "container_on_port_checked", lambda _: (None, True))
-        monkeypatch.setattr(_docker, "pid_on_port_checked", lambda _: (proc.pid, True, True))
-        threading.Thread(target=proc.wait, daemon=True).start()
-        run_model_stack(profile_base, servers, stop=True, gpu_profile="custom")
-        assert proc.poll() is not None and not health_ok(port)
-    finally:
-        for proc in launched:
-            if proc.poll() is None:
-                proc.kill()
-                proc.wait(timeout=5)
+    monkeypatch.setattr(launcher, "_monitor", stop_after_ready)
+    run_model_stack(profile_base, servers, gpu_profile="custom")
+    assert port_is_free(port)

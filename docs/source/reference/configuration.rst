@@ -38,7 +38,7 @@ To change a sample parameter:
    guide documents different precedence.
 3. Restart the sample process that owns the file. Sample configuration is not
    hot-reloaded.
-4. If the edit changes a persistent model server, stop and restart the shared
+4. If the edit changes a model server, stop and restart the shared
    model stack. Refer to :doc:`/guides/customizing-model-servers` for that
    workflow.
 

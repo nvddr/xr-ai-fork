@@ -13,6 +13,7 @@ Each service owns a packaged `default.yaml`. The sample launcher reads it
 from the selected service project without loading its inference dependencies.
 Starting a sample stack still requires the service projects for `uv run`.
 Sample GPU profiles live in `agent-samples/<sample>/model-servers/yaml/`.
+The launcher runs in the foreground and owns the services it starts.
 Refer to the
 [Python API reference](https://nvidia.github.io/xr-ai/latest/reference/python/xr_ai_model_server_stack/index.html)
 and the

@@ -14,28 +14,15 @@ changes.
 
 ## Existing services
 
-Each agent sample has a `model-servers/` convenience launcher that brings up
-only its required local inference servers. It waits for readiness and returns;
-the servers remain running while you start, stop, or develop the agent sample.
-These launchers are editable development presets. Applications can also use
-compatible services launched individually or independently operated endpoints.
-Refer to {doc}`deploying-with-nim` for external NIM endpoints.
+Each agent sample has a `model-servers/` convenience launcher that starts
+its required local inference servers and monitors them in the foreground.
+A port or Docker container name already in use causes startup to fail.
+Stop the existing service through its own launcher or ask its operator to
+release the address before retrying.
 
-Inspect the selected services' configured ports before invoking a model
-launcher. Server identities are shared across samples, but reuse checks differ:
-
-- **vLLM Docker:** reuse requires the expected container name and a matching
-  launch-configuration fingerprint. On the selected ports, startup can evict
-  other xr-ai containers and listeners, or recreate a changed container.
-- **Pocket TTS:** reuses a listener whose `/health` endpoint returns HTTP 200
-  and identifies Pocket TTS, without checking ownership or a
-  launch-configuration fingerprint.
-- **Speaker ASR:** requires an owned listener and matching service fingerprint.
-  An unmanaged listener or configuration mismatch stops startup; it does not
-  evict or recreate the existing service.
-
-Before launching against occupied ports, establish that services will be reused
-unchanged or obtain permission from their operator to replace them.
+Applications can also use compatible services launched individually or
+independently operated endpoints. Refer to {doc}`deploying-with-nim` for
+external NIM endpoints.
 
 ## Required local servers
 
@@ -68,82 +55,55 @@ retain both servers and a real batch client. Refer to
 
 ## Start, develop, and stop
 
-The following commands use deprecated Simple VLM as a legacy worked example.
-For new voice-and-vision applications, start with
-{doc}`/reference/conversation-example`. Run the example commands from
-`agent-samples/simple-vlm-example/`:
+Use the Conversation sample to run the model stack and agent in separate
+terminals. Configure `HF_TOKEN` first. Refer to
+{doc}`/getting_started/credentials`. From `agent-samples/conversation-example/`,
+start the model stack in the first terminal.
 
 ```bash
-uv run --project model-servers simple_vlm_example_model_servers
-uv run simple_vlm_example
+uv run --project model-servers conversation_example_model_servers
 ```
 
-The first command downloads any missing weights, waits for healthy servers,
-and returns. Configure `HF_TOKEN` first; refer to
-{doc}`/getting_started/credentials`. Automatic GPU detection selects a bundled
-profile. To choose one explicitly, pass `--gpu-profile NAME` with the filename
-stem of a YAML file in the sample's `model-servers/yaml/` directory.
+The launcher downloads missing weights and selects a bundled profile for the
+detected GPU. To choose a profile explicitly, pass `--gpu-profile NAME` with the
+filename stem of a YAML file in the sample's `model-servers/yaml/` directory.
+Refer to {doc}`/reference/command-line` for each sample's command.
 
-Stopping or restarting the agent leaves models warm. Stop its model stack
-when finished:
+Wait for the launcher to report that every process is ready. Keep it running,
+then start the agent from the same sample directory in a second terminal.
 
 ```bash
-uv run --project model-servers simple_vlm_example_model_servers --stop
+uv run conversation_example
 ```
 
-Stop does not detect GPUs or require download credentials. Without an explicit
-profile it uses the selected services' shared default ports. If a hardware
-profile overrides ports, pass that same `--gpu-profile NAME` when stopping;
-this applies its port settings without inspecting the GPU. GPU placement and
-memory budgets do not affect cleanup. Refer to {doc}`/reference/command-line` for each sample's
-command. Each launcher has only `--stop` and `--gpu-profile`, besides help.
+Restart the agent as needed while the first terminal keeps the models loaded.
+When finished, press Ctrl+C in the agent terminal and then in the model
+terminal. A supervisor can send SIGTERM to the model launcher instead.
 
-If a later model fails to start, or startup is cancelled, servers that had
-signaled readiness when cleanup began stay running. Fix the failure and rerun
-the same model command to reuse them. If the fix changes a server that already
-started, run the model command with `--stop` first so the new settings take
-effect. You can also use `--stop` to clear retained servers. Unfinished Docker
-backend launches are stopped through their managed wrappers. Persistent
-pip-backend vLLM runs in a separate session and can keep loading after its
-wrapper is stopped; use `--stop` once it is listening to clear it.
+If a service fails or the launch is interrupted, the launcher shuts down
+every service it started, including services that already signaled readiness.
+Fix the reported error and rerun the model command. The downloaded weight
+cache remains available. For shutdown limits, refer to
+{ref}`model-server-lifecycle`.
 
-On startup failure, merged server YAML remains in a private `model-configs-*`
-directory under the existing run logs, at the paths printed in the failure
-summary. Successful startup removes those files. Credentials belong in the
-environment, not YAML; retained snapshots clear the supported inline `hf_token`
-field and never copy environment variables. Treat customized configurations
-and logs as private when sharing diagnostics.
+On failure, the generated YAML files remain in a private `model-configs-*`
+directory under the run logs at the paths printed in the failure summary.
+Ordinary shutdown removes them. Retained snapshots clear the supported inline
+`hf_token` field. Supply credentials through the environment and review
+customized configurations and logs before sharing diagnostics.
 
 ## Switch samples or update the checkout
 
-Use this flow whenever the set of models or server settings changes:
-
-1. Stop the agent and run its model command with `--stop`, using the current
-   checkout and the profile that launched it.
+1. Stop the agent, then stop its foreground model launcher.
 2. Switch samples, update the checkout, or edit the server configuration.
-3. Run the destination sample's model launcher, wait for readiness, and start
-   the agent.
+3. Start the destination model launcher, wait for readiness, and start the
+   agent in a second terminal.
 
-The downloaded weight cache is retained. You can restart the agent repeatedly
-without stopping models while its server configuration stays the same.
-
-These stacks use common ports and server identities. They are intended for
-one local sample stack at a time. Stopping a stack also stops recognized
-services on its configured ports if another sample or manual invocation
-started them; `--stop` cannot selectively stop only services started by the
-latest invocation. Always stop the source stack before switching so unused
-models release memory. If any affected service predates your run, obtain its
-operator's authorization before that whole-stack shutdown and switch.
-Starting a stack does not stop services outside its selection.
-
-Launchers read the current configuration; they do not keep a launch history
-or reconcile every older checkout. If you already switched, use the previous
-checkout's stop command and configuration before starting the new stack.
-This explicit workflow is the supported way to apply upgrades and config
-edits. Changes to a convenience preset do not require backward-compatible
-launch plans or migration machinery for old running servers. Existing service
-ownership checks still refuse to stop unknown listeners. Refer to
-{doc}`/components/ai-services` for runtime persistence and cleanup details.
+Samples commonly use the same ports and Docker container names. Run one
+local sample model stack at a time unless you configure distinct resources.
+When upgrading from a checkout that kept services running after the model
+launcher returned, use the old checkout's stop command before updating.
+Refer to {ref}`foreground-model-server-migration`.
 
 ## Developer sample API
 
@@ -163,6 +123,67 @@ without importing inference code into the sample environment. It starts
 servers in declaration order and waits for readiness between launches.
 For stacks using both Omni and Cosmos, put Omni first so its compilation
 precedes Cosmos initialization.
+
+## Custom deployments
+
+To run a single model service, copy its packaged `default.yaml` to your
+deployment, edit it, and supply the complete file with `--config`. Set
+`model_cache` to an absolute path if the copy should use the same cache as the
+packaged default.
+
+For an application that owns several model services, declare them with
+`Process` and supervise them with `run_stack`. For example, save this launcher
+as `apps/local-models/main.py` and put the edited Cosmos YAML beside it as
+`cosmos.yaml`.
+
+```python
+from pathlib import Path
+
+from xr_ai_launcher import Process, run_stack
+
+base = Path(__file__).resolve().parent
+root = base.parents[1]
+
+if __name__ == "__main__":
+    run_stack(
+        [
+            Process(
+                "cosmos",
+                root / "services" / "vlm-server",
+                "vlm_server",
+                config=base / "cosmos.yaml",
+            ),
+        ],
+        base,
+    )
+```
+
+From the repository root, run the example with the launcher project available.
+
+```bash
+uv --config-file uv.toml run --project utils/xr-ai-launcher python apps/local-models/main.py
+```
+
+For a different checkpoint supported by the same runtime, start with the
+service YAML. Update the model, architecture options, and consumer adapter
+as needed. An independently hosted model only needs a compatible endpoint
+in the consumer profile.
+
+For a new runtime, the same list can include a command from your own uv
+project. For example, a sibling `apps/my-depth-service/` project can expose
+a `serve-depth` console script.
+
+```python
+Process("depth", base.parent / "my-depth-service", "serve-depth", config="depth.yaml")
+```
+
+The launcher passes the absolute path of `apps/local-models/depth.yaml` as
+`--config`. Omit `config` if the service has its own defaults. The command
+must accept `--ready-file PATH`, create that file once it can serve requests,
+and stay in the foreground. On SIGTERM it should stop and wait for its own
+workers and containers. Exit with a nonzero status on failure. This works
+with a `src/` package layout and needs no registration or model dependencies
+in the launcher. Refer to {doc}`/components/launcher-and-process-model`.
 
 ## Configuration layers
 

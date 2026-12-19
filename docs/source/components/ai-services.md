@@ -446,8 +446,8 @@ start successfully without network access. Recreate project environments with
 ## Connecting a sample to shared model services
 
 Each sample's `model-servers/` project conveniently starts its required local
-inference services. Shared defaults live under `utils/xr-ai-model-server-stack/`;
-sample GPU profiles contain only placement and workload overrides. Workers
+inference services. Each service supplies a packaged `default.yaml`. Sample
+GPU profiles contain placement and workload overrides. Workers
 consume endpoints from their models JSON and can also use services started
 individually or independently operated endpoints. Refer to
 {doc}`/guides/customizing-model-servers` for configuration and the stop/start flow.
@@ -522,105 +522,34 @@ ownership. The local `model-servers` launcher remains a development convenience.
 Refer to {doc}`/guides/deploying-with-nim` for a complete profile, sample
 configuration paths, smoke checks, and deployment qualification.
 
-## Model-server persistence
+<a id="model-server-persistence"></a>
 
-The persistent vLLM-backed servers (`vlm_server`,
-`nemotron3_nano_llm_server`, `nemotron_omni_llm_server`, `embedding_server`)
-**survive agent restarts by design**: the sample's convenience launcher starts
-them and returns after readiness, leaving weights warm. Use the sample's model command with `--stop`
-for the selected local deployment. Startup does not sweep services omitted
-from its configuration. Independently deployed NIMs follow their operator's
-lifecycle. At startup a wrapper
-that finds a *different* persistent xr-ai container holding its port (found
-by the `xr-ai-vllm.port=<port>` label) stops and removes it before launching
-its own. Each persistent wrapper script checks its
-health endpoint before spawning vLLM:
+(model-server-lifecycle)=
+## Model-server lifecycle
 
-- **Already running with a matching launch fingerprint** → touch the ready
-  file immediately, then idle. Stack is ready in seconds; no model reload.
-- **Matching container still starting** → attach to its lifecycle and keep
-  waiting for `/health` instead of issuing a conflicting second `docker run`.
-- **Already running with changed or legacy configuration** → stop, remove, and
-  recreate the repository-owned container from the current YAML.
-- **Healthy endpoint without the expected running container** → fail without
-  stopping the unowned listener.
-- **Stopped Docker container with matching launch fingerprint** → restart it,
-  wait for `/health`, then touch the ready file.
-- **Stopped Docker container with changed or legacy configuration** → remove
-  and recreate it from the current YAML before waiting for `/health`.
-- **Not running** → spawn vLLM normally, wait for `/health`, then touch the
-  ready file.
+Sample model launchers keep the configured local inference services in the
+foreground. A service signals readiness after loading its weights and
+starting its listener. A start fails when the configured port or a required
+Docker container name is already in use. The operator of the existing
+service controls its shutdown.
 
-In pip mode, vLLM is spawned with `start_new_session=True` so the launcher's
-`killpg()` does not reach it on shutdown. In docker mode, Docker owns the
-container while the foreground `docker run` client uses its own session.
-Either way vLLM keeps running after the orchestrator exits.
+The model launcher monitors every process it starts. Ctrl+C and SIGTERM stop
+the entire model stack. A startup failure or unexpected service exit also
+stops the other services started by that launcher. When only the agent stops,
+the model stack keeps running and can serve another agent restart.
 
-The STT server follows the same pattern without Docker: `stt_server` spawns
-its persistent process with `start_new_session=True`, reuses a healthy server
-that survived a previous stack run, and is stopped by the sample's model
-command with `--stop` when selected in that stack.
+The launcher sends SIGTERM to each supervised process group and escalates to
+SIGKILL after 20 seconds. In pip mode, vLLM lives in the same process group as
+its service wrapper. In Docker mode, the wrapper stops and removes the
+container it started. An uncatchable signal such as SIGKILL or a crash of the
+launcher or wrapper can prevent normal cleanup. If that happens, identify any
+remaining processes or containers and stop them through their owner before
+launching again.
 
-Most shipped model-server profiles that include voice select speaker ASR;
-`procedure-capture-guide` selects batch STT for narration without speaker
-enrollment. When selected, the speaker STT launcher waits for model loading,
-decoder warmup, and HTTP readiness before reporting ready, then reuses a warm
-instance with matching configuration. Configuration changes require stopping
-and restarting the service. `--stop` stops only the sample's explicitly
-selected server list, using its configured ports and the existing
-process-ownership guards. The speaker service listens on port 8102 and supports
-streaming audio over a private WebSocket.
-Native NIM speech uses independently deployed Riva endpoints rather than this
-local model stack. Refer to {doc}`/guides/deploying-with-nim` and
-{doc}`/reference/agent-sdk-voice` for worker backend selection and enrollment.
-
-Pocket TTS uses the launcher's persistent process group directly. Its bootstrap
-reuses an existing healthy listener. In a monitored stack, the reuse invocation
-remains alive as a health proxy so the launcher can detect service loss. A
-persistent-only launcher that uses `exit_after_ready=True` explicitly permits
-that proxy to exit after readiness, so repeated `model-servers` starts do not
-leave idle wrappers behind. When no server exists, the bootstrap replaces
-itself with the foreground Uvicorn and Pocket TTS process.
-
-Docker containers carry a fingerprint of their image, GPU assignment, model
-cache, environment, bootstrap packages, complete vLLM command, and a versioned
-launcher-controlled Docker contract. This prevents a failed container created
-by one sample profile—or by older launcher behavior—from being restarted later
-with stale memory limits, entrypoint, setup commands, or model arguments.
-
-**Stopping the persisted servers**, from the repo root:
-
-```bash
-uv run --project agent-samples/simple-vlm-example/model-servers simple_vlm_example_model_servers --stop
-```
-
-Cleanup locates labelled Docker containers before inspecting ports, then
-stops them with `docker stop` (escalating to `docker kill` after 20 s).
-Locally persisted processes (pip-mode vLLM and Pocket TTS) must carry the
-`XR_AI_VLLM_MANAGED` and `XR_AI_VLLM_PORT` ownership markers before cleanup
-sends `SIGTERM` or `SIGKILL`. Pocket TTS records the dedicated process group
-created by the launcher without leaving that group. Cleanup signals the
-complete group only after verifying both the listener marker and, when
-separate, the launcher's group-leader marker, so inference descendants cannot
-survive as orphans. Launcher abort-time escalation can reach Pocket TTS before
-it signals readiness; once its ready file exists when cleanup begins, the
-launcher preserves it. Explicit stop falls back to PID-only cleanup if group
-ownership cannot be verified; other local servers always retain PID-only cleanup. Unknown listeners and
-failed inspection abort cleanup without sending a signal, and
-the sample's model command with `--stop` exits nonzero if any target could not be stopped. Absent
-servers are silently skipped.
-
-Stop targets are only the servers listed by that sample's convenience launcher,
-with ports read from the service defaults and selected sample GPU overrides.
-Use the same explicit `--gpu-profile NAME` on start and stop. Stop does not
-require model-download credentials.
-
-Before switching samples, updating the checkout, or editing server settings,
-stop the current stack using its current checkout and profile. Then start the
-new stack. The convenience launchers do not track previous configurations or
-provide isolation between samples using the same ports. Cleanup can stop a
-recognized service used by another sample or manual invocation. Refer to
-{doc}`/guides/customizing-model-servers` for the complete development flow.
+Shared model caches remain on disk after shutdown. Refer to
+{doc}`/guides/customizing-model-servers` for startup, shutdown, and switching
+samples. For upgrades from a release with persistent model launchers, refer to
+{ref}`foreground-model-server-migration`.
 
 ## Choosing the vLLM runtime (pip vs Docker)
 
@@ -672,18 +601,17 @@ set both `attention_backend: TRITON_ATTN` and
 retaining an older pinned image that previously received the Triton default.
 
 ::::{important}
-When upgrading an existing checkout, stop the persistent model stack before
-starting it with the new image:
+Stop the foreground model launcher and wait for it to exit before changing
+the image. If the old launcher returned after readiness, refer to
+{ref}`foreground-model-server-migration` for its stop command.
 
 ```bash
-uv run --project agent-samples/simple-vlm-example/model-servers simple_vlm_example_model_servers --stop
 docker pull nvcr.io/nvidia/vllm:26.11-py3
 ```
 
-The next launch recreates stale managed containers when their image or command
-fingerprint differs. After the new stack starts successfully, reclaim disk from
-an old image with `docker image rm <old-vllm-image>`. Keep the shared model cache;
-the updated stack reuses compatible weights and downloads any missing artifacts.
+Restart the model stack to use the new image. After verifying startup, you can
+remove an old image with `docker image rm <old-vllm-image>`. Keep the shared
+model cache so the updated stack can load compatible weights from disk.
 ::::
 
 ### docker mode — prerequisites
@@ -710,8 +638,6 @@ Existing `~/.docker/config.json` entries take priority and are not overwritten.
 - Container is launched with `--network host --ipc host --runtime nvidia`
   (forwarding `NVIDIA_VISIBLE_DEVICES`), and `/bin/bash` overrides the image
   entrypoint so setup installs run before `vllm serve`.
-- Failed stopped containers are recreated because Docker cannot change their
-  recorded entrypoint or command.
 - The host `model_cache` is bind-mounted at the same path inside the
   container and `HF_HOME` is set to it, so weights cached by pip mode are
   reused by docker mode and vice versa.
@@ -729,9 +655,8 @@ Existing `~/.docker/config.json` entries take priority and are not overwritten.
   `HF_HUB_DISABLE_XET=1` to disable Xet. To use legacy `hf_transfer` with a
   compatible Hub version, install the `hf_transfer` package and set both
   `HF_HUB_DISABLE_XET=1` and `HF_HUB_ENABLE_HF_TRANSFER=1`; Xet-backed files
-  continue to use Xet when it remains enabled. These values are preserved,
-  forwarded, and included in the container fingerprint, so changing one
-  recreates a persistent container.
+  continue to use Xet when it remains enabled. The wrapper forwards these
+  environment values to each container it starts.
 
 The selected NGC release reports this vLLM version in its image metadata:
 
@@ -743,22 +668,9 @@ The selected NGC release reports this vLLM version in its image metadata:
   `xr-ai-vllm-nemotron3-nano-llm-server`,
   `xr-ai-vllm-nemotron-omni-llm-server`, and
   `xr-ai-vllm-embedding-server`.
-- Persistence parity: all four vLLM-backed wrappers launch their Docker
-  processes in separate sessions, so they survive launcher shutdowns like
-  their pip-mode `start_new_session=True` counterparts.
-
-### Cleanup
-
-the sample's model command with `--stop` works for both modes within the selected managed launch
-plan. Cleanup locates labelled Docker containers before inspecting ports, then
-stops them with `docker stop` (escalating to `docker kill` after 20 s).
-Pip-mode processes carry an `xr-ai-vllm` ownership marker; unknown listeners
-and failed inspection abort cleanup without sending a signal.
-
-Pip-mode vLLM processes started before the ownership markers were introduced
-cannot be identified safely. After upgrading, stop each unmarked process
-manually once; subsequent launches include the markers and support managed
-cleanup.
+- The wrapper keeps the container attached and removes its own container on
+  shutdown. An existing container with the selected name must be released by
+  its owner before startup. Refer to {ref}`model-server-lifecycle`.
 
 ## Per-server notes
 
@@ -814,7 +726,7 @@ cleanup.
   `use_bf16: true` for highest quality at the largest VRAM cost. Same
   OpenAI-compatible HTTP contract as the other LLM servers — swap the port to
   swap backends. Hosting backend is selectable per YAML (refer to *Choosing the
-  vLLM runtime*); persists across stack restarts in both pip and docker modes.
+  vLLM runtime*). Both backends stop when the model launcher exits normally.
 - **stt-server** loads parakeet-tdt-0.6b-v3 via NeMo ASR in-process.
   The `language` and `temperature` form fields are accepted but ignored;
   recognition uses the loaded model's language behavior. Set `startup_timeout_s`
