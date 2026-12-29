@@ -132,6 +132,10 @@ all projects before publication:
 uv run --script .github/scripts/check_project_locks.py
 ```
 
+Repository projects pin Hatchling 1.32.4 as their build backend because runtime
+locks do not constrain isolated build dependencies. Change and qualify those
+build declarations explicitly when upgrading the backend.
+
 Use uv 0.12.3 to generate and check project locks; CI pins that version. For
 example, `uvx uv==0.12.3 lock --project <directory>` selects the recorded tool
 without changing your global installation.

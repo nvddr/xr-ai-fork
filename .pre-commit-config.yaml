@@ -35,12 +35,12 @@ repos:
 
       - id: check-dependency-manifest
         name: check qualification snapshot
-        description: Re-resolve and compare the Python inventory when its snapshot changes.
-        entry: bash .github/scripts/check_dependency_snapshot.sh
+        description: Validate the archived manifest without refreshing project dependencies.
+        entry: uv run --script .github/scripts/generate_dependency_manifest.py --check-snapshot
         language: system
         pass_filenames: false
         files: >-
-          ^dependency-manifest/(qualification\.toml|pyproject\.toml|uv\.lock)$
+          ^dependency-manifest/|^\.github/scripts/generate_dependency_manifest\.py$
 
       - id: check-project-locks
         name: check committed project locks
