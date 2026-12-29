@@ -6,10 +6,8 @@
 # With explicit KV bytes, utilization is startup admission, not a total-memory cap.
 speaker_stt:
   cuda_visible_devices: '1'
-  model_cache: ../../../../models
 pocket_tts_server:
   cuda_visible_devices: '0'
-  model_cache: ../../../../models
   device: cuda
 nemotron_omni_llm_server:
   vllm_backend: docker
@@ -17,13 +15,11 @@ nemotron_omni_llm_server:
   max_num_seqs: 8
   gpu_memory_utilization: 0.78
   kv_cache_memory_bytes: 2147483648
-  model_cache: ../../../../models
   max_model_len: 32768
   video_num_frames: 64
 embedding_server:
   vllm_backend: docker
   cuda_visible_devices: '0'
   gpu_memory_utilization: 0.08
-  model_cache: ../../../../models
   enforce_eager: true
 clef_server: {}

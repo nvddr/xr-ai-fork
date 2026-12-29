@@ -6,10 +6,8 @@
 # With explicit KV bytes, utilization is startup admission, not a total-memory cap.
 speaker_stt:
   cuda_visible_devices: '0'
-  model_cache: ../../../../models
 pocket_tts_server:
   cuda_visible_devices: '0'
-  model_cache: ../../../../models
   device: cuda
 vlm_server:
   vllm_backend: docker
@@ -17,7 +15,6 @@ vlm_server:
   kv_cache_memory_bytes: 1610612736
   max_num_seqs: 4
   spark_uma: true
-  model_cache: ../../../../models
   enforce_eager: true
   async_scheduling: true
   max_images_per_prompt: 4

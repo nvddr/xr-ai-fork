@@ -17,6 +17,18 @@ If upgrading from an older release, first apply
 {doc}`migration-history/v0.3.0-beta-to-v0.4.0-beta`. Refer to
 {doc}`migration-history` for earlier guides and apply them in release order.
 
+### Shared default model cache
+
+Checkouts and installed model wheels now inherit `model_cache: ~/.cache/xr-ai/models`
+from each service's packaged YAML. Before launching, point each service at
+an existing `<repo>/models` cache with an explicit absolute `model_cache`
+path, or migrate its weights to `~/.cache/xr-ai/models` to avoid downloading
+them again. Refer to {ref}`shared-model-cache-migration` for commands.
+Custom relative paths still resolve beside the supplying YAML; the sample
+helper anchors them beside the original profile before creating temporary
+service configurations. Tea's RAG cache and sample artifacts keep their
+existing locations.
+
 (foreground-model-server-migration)=
 ### Foreground model-server launchers
 
@@ -146,10 +158,9 @@ Keep workload overrides in one profile per hardware configuration under
 `Process.name`. The bundled samples use names such as `vlm_server`.
 The sample passes only that section to the service. An empty section uses
 the packaged defaults. Resolve relative `model_cache` values beside the
-profile. When `model_cache` is omitted, the service uses the checkout's
-`models/` directory or `~/.cache/xr-ai/models` for an installed wheel. To keep
-the previous standalone cache location, set `model_cache: ../../models`
-in your service YAML.
+profile. When `model_cache` is omitted, the service inherits the packaged
+default `~/.cache/xr-ai/models` in checkouts and installed wheels. To reuse
+existing weights, follow {ref}`shared-model-cache-migration`.
 Worker role names are unchanged.
 Refer to {doc}`/guides/customizing-model-servers`.
 

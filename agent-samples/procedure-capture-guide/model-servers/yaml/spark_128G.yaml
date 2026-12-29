@@ -4,10 +4,8 @@
 # Explicit KV bytes reserve the captioning cache; utilization controls admission.
 stt_server:
   cuda_visible_devices: '0'
-  model_cache: ../../../../models
 pocket_tts_server:
   cuda_visible_devices: '0'
-  model_cache: ../../../../models
   device: cuda
 nemotron_omni_llm_server:
   vllm_backend: docker
@@ -15,7 +13,6 @@ nemotron_omni_llm_server:
   gpu_memory_utilization: 0.25
   kv_cache_memory_bytes: 2147483648
   spark_uma: true
-  model_cache: ../../../../models
   max_model_len: 32768
   video_num_frames: 64
 vlm_server:
@@ -24,7 +21,6 @@ vlm_server:
   kv_cache_memory_bytes: 1610612736
   max_num_seqs: 4
   spark_uma: true
-  model_cache: ../../../../models
   enforce_eager: true
   async_scheduling: true
   max_images_per_prompt: 4

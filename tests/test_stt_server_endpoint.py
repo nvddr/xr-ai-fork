@@ -108,7 +108,7 @@ def test_cli_selects_config_and_resolves_model_cache(tmp_path, monkeypatch, caps
     cfg, yaml_dir = serve.await_args.args
     assert serve.await_args.kwargs == {"ready_file": None}
     expected_cache = {
-        "source": (_REPO_ROOT / "models").resolve(),
+        "source": (Path.home() / ".cache/xr-ai/models").resolve(),
         "wheel": Path.home() / ".cache/xr-ai/models",
         "explicit": tmp_path / "config" / "weights",
     }[config_kind]
