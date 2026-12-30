@@ -43,6 +43,7 @@ _REQUIRED_SERVICES = {
     "stt-server",
     "video-memory-service",
     "vlm-server",
+    "vllm-server",
     "device-io-hub",
 }
 _MODEL_SERVICES = {
@@ -63,6 +64,7 @@ _MODEL_SERVICES = {
     "speaker-stt": ("xr-ai-speaker-stt", "speaker_stt", 8102),
     "stt-server": ("stt-server", "stt_server", 8103),
     "vlm-server": ("vlm-server", "vlm_server", 8100),
+    "vllm-server": ("xr-ai-vllm-server", "vllm_server", None),
 }
 _LEGACY_PROJECTS = (
     "agent-samples/model-servers",

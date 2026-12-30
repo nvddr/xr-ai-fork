@@ -56,11 +56,11 @@ def temporary_service_configs(
     names = [process.name for process in declared]
     if any(not isinstance(name, str) or not _SAFE_NAME.fullmatch(name) for name in names):
         raise ValueError("model profile service names must be safe filenames")
-    executables = {
-        Path(command[0] if isinstance(command, tuple) else command)
+    commands = {
+        (Path(command[0]), *command[1:]) if isinstance(command, tuple) else (Path(command),)
         for command in (process.command for process in declared)
     }
-    if len(executables) != len(declared) or len(set(names)) != len(names):
+    if len(commands) != len(declared) or len(set(names)) != len(names):
         raise ValueError("duplicate model service commands or names")
     try:
         overrides = yaml.load(source.read_text(encoding="utf-8"), Loader=_ProfileLoader)

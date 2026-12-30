@@ -252,12 +252,12 @@ def test_explicit_vllm_settings_override_packaged_defaults(monkeypatch, tmp_path
     assert config == defaults | explicit
 
 
-def _startup_settings(monkeypatch, package, config):
+def _startup_settings(monkeypatch, package, config, command_args=()):
     """Run the real CLI through argument construction, replacing model and container startup."""
     source, = (_ROOT / "services").glob(f"*/{package}/default.yaml")
     with monkeypatch.context() as local, patch.dict(os.environ):
         module, run = _entry_point(local, source.parents[1].name, package)
-        argv = [package]
+        argv = [package, *command_args]
         if config is not None:
             argv.extend(["--config", str(config)])
         local.setattr(sys, "argv", argv)
@@ -287,7 +287,11 @@ def _startup_settings(monkeypatch, package, config):
         return asdict(settings) if package == "clef_server" else settings
 
 
-@pytest.mark.parametrize("package", sorted(p.parent.name for p in (_ROOT / "services").glob("*/*/default.yaml")))
+@pytest.mark.parametrize("package", sorted(
+    path.parent.name
+    for path in (_ROOT / "services").glob("*/*/default.yaml")
+    if path.parent.name != "vllm_server"  # The prototype requires an explicit model and port.
+))
 def test_port_override_changes_only_the_port(monkeypatch, tmp_path, package):
     path = tmp_path / "port.yaml"
     path.write_text("port: 8190\n")
@@ -310,20 +314,23 @@ def test_partial_profile_matches_full_service_settings(monkeypatch, tmp_path, pr
             if process.config is not None:
                 path = tmp_path / process.config.name
                 path.write_bytes(process.config.read_bytes())
-            partial[process.name] = path
+            command = process.command if isinstance(process.command, tuple) else (process.command,)
+            partial[process.name] = Path(command[0]).name, command[1:], path
 
     inspect_model_launch(profile.parents[1], profile.stem, monkeypatch, capture)
     overrides = yaml.safe_load(profile.read_text())
-    for name, path in partial.items():
-        settings = model_service_defaults(name)
+    for name, (package, command_args, path) in partial.items():
+        settings = model_service_defaults(package)
         values = overrides.get(name, {})
         settings.update(values)
         if "model_cache" in values:
             cache = profile.parent / Path(values["model_cache"]).expanduser()
         else:
-            source, = (_ROOT / "services").glob(f"*/{name}/default.yaml")
+            source, = (_ROOT / "services").glob(f"*/{package}/default.yaml")
             cache = source.parent / Path(settings["model_cache"]).expanduser()
         settings["model_cache"] = str(cache.resolve())
         full = tmp_path / f"full-{name}.yaml"
         full.write_text(yaml.safe_dump(settings))
-        assert _startup_settings(monkeypatch, name, path) == _startup_settings(monkeypatch, name, full), name
+        assert _startup_settings(monkeypatch, package, path, command_args) == _startup_settings(
+            monkeypatch, package, full, command_args,
+        ), name

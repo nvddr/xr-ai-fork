@@ -442,9 +442,16 @@ def test_sample_profiles_match_deployment(sample, profile, monkeypatch):
     def inspect(processes):
         launched.extend(processes)
         assert tuple(process.name for process in processes) == commands
-        assert tuple(process.command.name for process in processes) == commands
+        executables = tuple(
+            Path(process.command[0] if isinstance(process.command, tuple) else process.command).name
+            for process in processes
+        )
+        if sample == "conversation-example":
+            assert executables == ("speaker_stt", "pocket_tts_server", "vllm_server", "vllm_server", "clef_server")
+        else:
+            assert executables == commands
         assert all(process.launch_mode == "own" for process in processes)
-        for process in processes:
+        for process, executable in zip(processes, executables, strict=True):
             overrides = dict(profile_data.get(process.name, {}))
             if "model_cache" in overrides:
                 overrides["model_cache"] = str((root / overrides["model_cache"]).resolve())
@@ -453,7 +460,7 @@ def test_sample_profiles_match_deployment(sample, profile, monkeypatch):
                 assert yaml.safe_load(process.config.read_text()) == overrides
             else:
                 assert process.config is None
-            configs.append({**model_service_defaults(process.name), **overrides})
+            configs.append({**model_service_defaults(executable), **overrides})
 
     inspect_model_launch(base, profile, monkeypatch, inspect)
     assert all(process.config is None or not process.config.exists() for process in launched)
@@ -611,7 +618,7 @@ def test_sample_passes_only_nonempty_overrides(tmp_path, monkeypatch, explicit, 
         return "local"
 
     def launch(processes):
-        assert [p.command.name for p in processes] == list(commands)
+        assert [p.name for p in processes] == list(commands)
         assert all(p.config is None for p in processes[:-1])
         config = processes[-1].config
         assert config.is_absolute()

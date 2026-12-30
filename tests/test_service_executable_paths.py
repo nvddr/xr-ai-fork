@@ -15,7 +15,13 @@ import pytest
 import xr_ai_services
 
 _REPO = Path(__file__).resolve().parents[1]
-_COMMANDS = {path.name: path for path in (_REPO / "services").glob("*/bin/*") if path.is_file()}
+# Conversation's prototype is invoked directly by its sample launcher.
+_PROTOTYPE = _REPO / "services/vllm-server/bin/vllm_server"
+_COMMANDS = {
+    path.name: path
+    for path in (_REPO / "services").glob("*/bin/*")
+    if path.is_file() and path != _PROTOTYPE
+}
 
 
 def test_named_paths_match_service_declarations_outside_checkout(tmp_path, monkeypatch):
