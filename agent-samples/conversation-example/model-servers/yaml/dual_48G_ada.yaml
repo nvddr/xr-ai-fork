@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-# Sample workload overrides. Other settings come from each service's YAML under services/.
+# Speech settings override their service defaults. The two vLLM deployments supply native arguments.
 # These retain the existing conservative budgets; tune together on the target GPU.
 # With explicit KV bytes, utilization is startup admission, not a total-memory cap.
 speaker_stt:
@@ -9,12 +9,39 @@ speaker_stt:
 pocket_tts_server:
   cuda_visible_devices: '0'
 nemotron_omni_llm_server:
+  model: nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8
+  port: 8108
   cuda_visible_devices: '1'
-  max_num_seqs: 8
-  gpu_memory_utilization: 0.78
-  kv_cache_memory_bytes: 2147483648
+  vllm_args:
+    - --max-num-seqs=8
+    - --gpu-memory-utilization=0.78
+    - --kv-cache-memory-bytes=2147483648
+    - --served-model-name=llm
+    - --trust-remote-code
+    - --tensor-parallel-size=1
+    - --max-model-len=32768
+    - --kv-cache-dtype=fp8
+    - --video-pruning-rate=0.5
+    - --allowed-local-media-path=/
+    - '--media-io-kwargs={"video":{"fps":2,"num_frames":64}}'
+    - --reasoning-parser=nemotron_v3
+    - --enable-auto-tool-choice
+    - --tool-call-parser=qwen3_coder
 vlm_server:
+  model: nvidia/Cosmos3-Nano
+  port: 8100
   cuda_visible_devices: '0'
-  gpu_memory_utilization: 0.47
-  kv_cache_memory_bytes: 1610612736
+  vllm_args:
+    - --gpu-memory-utilization=0.47
+    - --kv-cache-memory-bytes=1610612736
+    - --served-model-name=vlm
+    - --trust-remote-code
+    - --max-num-seqs=4
+    - --tensor-parallel-size=1
+    - --max-model-len=8192
+    - --enforce-eager
+    - --async-scheduling
+    - --mm-encoder-tp-mode=data
+    - '--limit-mm-per-prompt={"image":4,"video":0}'
+    - '--hf-overrides={"architectures":["Cosmos3ForConditionalGeneration"]}'
 clef_server: {}

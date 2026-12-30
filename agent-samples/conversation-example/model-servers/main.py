@@ -17,6 +17,7 @@ from xr_ai_sample_helpers.service_config_overrides import temporary_service_conf
 
 _HERE = Path(__file__).resolve().parent
 _PROFILES = _HERE / "yaml"
+_VLLM_SERVER = _HERE.parents[2] / "services/vllm-server/bin/vllm_server"
 
 
 def parse_args(argv: Sequence[str] | None = None) -> tuple[argparse.ArgumentParser, argparse.Namespace]:
@@ -38,8 +39,8 @@ async def run_model_servers(gpu_profile: str | None) -> None:
     services = (
         Process("speaker_stt", command=xr_ai_services.speaker_stt()),
         Process("pocket_tts_server", command=xr_ai_services.pocket_tts_server()),
-        Process("nemotron_omni_llm_server", command=xr_ai_services.nemotron_omni_llm_server()),
-        Process("vlm_server", command=xr_ai_services.vlm_server()),
+        Process("nemotron_omni_llm_server", command=(_VLLM_SERVER, "--instance", "omni")),
+        Process("vlm_server", command=(_VLLM_SERVER, "--instance", "cosmos")),
         Process("clef_server", command=xr_ai_services.clef_server()),
     )
     with temporary_service_configs(_PROFILES, profile, services) as processes:

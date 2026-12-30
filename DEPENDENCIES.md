@@ -644,6 +644,19 @@ refer to [Software bill of materials](docs/source/guides/sbom.md).
 - Commands:
   - `video_memory_service` → `video_memory_service.__main__:run`
 
+#### `xr-ai-vllm-server` — [`services/vllm-server/`](services/vllm-server/)
+
+- Python: `>=3.11,<3.15`
+- Build dependencies:
+  - `hatchling`
+- Runtime dependencies:
+  - `xr-ai-logging` → [`xr-ai-logging`](utils/xr-ai-logging/) (local, editable)
+  - `xr-ai-service-config` → [`xr-ai-service-config`](utils/xr-ai-service-config/) (local, editable)
+  - `xr-ai-vllm` → [`xr-ai-vllm`](utils/xr-ai-vllm/) (local, editable)
+- Optional dependency groups: none
+- Commands:
+  - `vllm_server` → `vllm_server.__main__:run`
+
 #### `vlm-server` — [`services/vlm-server/`](services/vlm-server/)
 
 - Python: `>=3.11,<3.15`

@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+model: null
+host: "0.0.0.0"
+port: null
+model_cache: ~/.cache/xr-ai/models
+hf_token: ""
+cuda_visible_devices: null
+vllm_image: nvcr.io/nvidia/vllm:26.11-py3
+spark_uma: false
+vllm_args: []
+default_image_args_by_compute_major: {}

@@ -158,8 +158,12 @@ speaker_stt:
 pocket_tts_server:
   cuda_visible_devices: '0'
 vlm_server:
-  gpu_memory_utilization: 0.23
-  kv_cache_memory_bytes: 1610612736
+  model: nvidia/Cosmos3-Nano
+  port: 8100
+  vllm_args:
+    - --gpu-memory-utilization=0.23
+    - --kv-cache-memory-bytes=1610612736
+    # See the bundled profile for the remaining vLLM options.
 ```
 
 The sample writes each nonempty section to a private temporary file. For
@@ -168,6 +172,17 @@ section key is omitted from the file. An empty section such as
 `clef_server: {}` runs that service without `--config`. Temporary files
 remain available until the stack shuts down and are removed when startup
 fails or the launcher exits normally.
+
+The Conversation example uses the checkout's configuration-driven
+`services/vllm-server/bin/vllm_server` command for both Cosmos and Omni.
+Each section declares the checkpoint, port, and a list of native vLLM options
+written as `--flag` or `--flag=value`. The service passes those options to
+vLLM in Docker. Keep the model, host, and port at the top level of the service
+config so the launcher can manage caching and readiness. Keep the served
+aliases `vlm` and `llm` aligned with the worker's model adapters.
+The bundled hardware profiles select the Omni checkpoint. Cosmos uses
+`default_image_args_by_compute_major` for the SM12 attention settings,
+which apply only to the default image. Explicit `vllm_args` take precedence.
 
 The launcher inherits `CUDA_VISIBLE_DEVICES` unchanged. Configure device
 placement through service settings such as `cuda_visible_devices` where

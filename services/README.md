@@ -14,6 +14,7 @@ dependency paths, operational ownership, and standalone commands predictable.
 | `device-io-hub/` | DeviceIOHub and its internal LiveKit transport | 8080 (HTTPS and WSS proxy) |
 | `cloudxr-runtime/` | CloudXR OpenXR runtime and WebRTC signaling proxy | 49100 (native), 48322 (WSS) |
 | `vlm-server/` | Cosmos vision-language inference | 8100 |
+| `vllm-server/` | Checkout prototype for configuration-driven vLLM inference | Configured per instance |
 | `speaker-stt/` | Speaker-conditioned streaming speech recognition | 8102 |
 | `stt-server/` | Parakeet speech recognition | 8103 |
 | `magpie-tts/` | Magpie speech synthesis | 8104 |
@@ -43,7 +44,8 @@ provides an absolute path for each built-in executable. For example,
 installed bundle. It raises an error if that bundle lacks the executable.
 The path functions depend only on Python's standard library and start no
 processes. Apps pass their results to `Process` alongside the absolute
-paths of any separately installed commands.
+paths of any separately installed commands. The Conversation sample uses
+`services/vllm-server/bin/vllm_server` directly from the checkout.
 
 Run a checkout command directly from the repository root, for example
 `services/device-io-hub/bin/device_io_hub --help`. Each `bin/<command>`
@@ -61,9 +63,9 @@ it declares. The table groups direct local dependencies by consumer.
 
 | Local dependency | Service projects |
 |---|---|
-| `xr-ai-logging` | All 14 Python service projects |
-| `xr-ai-service-config` | Clef, embedding, Magpie, Nemotron Omni, Nemotron Nano, Pocket TTS, speaker STT, batch STT and VLM |
-| `xr-ai-vllm` | Embedding, Nemotron Omni, Nemotron Nano and VLM |
+| `xr-ai-logging` | All 15 Python service projects |
+| `xr-ai-service-config` | Clef, embedding, Magpie, Nemotron Omni, Nemotron Nano, Pocket TTS, speaker STT, batch STT, VLM and the vLLM prototype |
+| `xr-ai-vllm` | Embedding, Nemotron Omni, Nemotron Nano, VLM and the vLLM prototype |
 | `xr-ai-tools` | OpenXR, RAG and video memory |
 | `xr-ai-launcher` | CloudXR and OpenXR |
 | `xr-ai-gpu` | CloudXR |
